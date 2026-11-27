@@ -1,0 +1,15 @@
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.nav-logo-thin {
+  color: var(--text-primary, var(--ink));
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+a.nav-logo:hover { color: var(--accent); }
