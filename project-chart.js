@@ -1,8 +1,9 @@
 const projectNav = document.querySelector('.project-nav');
 
 function highlightProject() {
+  const activeHash = location.hash === '#hgqa' ? '#evcp' : location.hash;
   for (const link of projectNav.querySelectorAll('a')) {
-    if (link.hash === location.hash) {
+    if (activeHash && link.hash === activeHash && link.pathname === location.pathname) {
       link.setAttribute('aria-current', 'location');
     } else {
       link.removeAttribute('aria-current');
@@ -15,21 +16,22 @@ highlightProject();
 
 const figure = document.querySelector('#recovery-chart');
 const canvas = document.querySelector('#recovery-canvas');
-const drawing = canvas.getContext('2d');
-const markers = document.querySelector('#recovery-points');
-const tooltip = document.querySelector('#recovery-tip');
-const points = Array.from(document.querySelectorAll('#recovery-data tbody tr'), (row) => {
-  const countLabel = row.querySelector('th').textContent.trim();
-  const gapLabel = row.querySelector('td').textContent.trim();
-  return {
-    count: Number(countLabel.replaceAll(',', '')),
-    gap: Number(gapLabel.replace('−', '-')),
-    countLabel,
-    gapLabel,
-  };
-});
+const drawing = canvas?.getContext('2d');
 
 if (drawing && 'ResizeObserver' in window) {
+  const markers = document.querySelector('#recovery-points');
+  const tooltip = document.querySelector('#recovery-tip');
+  const points = Array.from(document.querySelectorAll('#recovery-data tbody tr'), (row) => {
+    const countLabel = row.querySelector('th').textContent.trim();
+    const gapLabel = row.querySelector('td').textContent.trim();
+    return {
+      count: Number(countLabel.replaceAll(',', '')),
+      gap: Number(gapLabel.replace('−', '-')),
+      countLabel,
+      gapLabel,
+    };
+  });
+
   figure.hidden = false;
   const palette = getComputedStyle(figure);
   const trace = palette.getPropertyValue('--plot-trace').trim();

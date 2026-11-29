@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e8">
+<meta name="description" content="How candidate-space reduction changes the cost of searching for EV charger locations, with synthetic grid benchmarks.">
+<title>EVCP Case Study | Abhi Muvva</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="case-page evcp-page">
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="frame site-header">
+  <a class="wordmark" href="index.html" aria-label="Abhi Muvva, home">Abhi Muvva</a>
+  <nav aria-label="Primary navigation">
+    <a href="projects.html">Research</a><a href="index.html#education">Journey</a><a href="#contact">Contact</a><a class="nav-cv" href="cv.html">CV</a>
+  </nav>
+</header>
+<main id="main-content" tabindex="-1">
+  <div class="case-masthead">
+    <header class="frame document-intro case-intro">
+      <a class="back-link" href="projects.html">All research</a>
+      <p class="eyebrow">EVCP · Discrete optimization</p>
+      <h1>EV charging station placement</h1>
+      <p>Abhi Muvva and Jayasri Dontabhaktuni · Manuscript in preparation</p>
+    </header>
+  </div>
+  <div class="frame document-layout">
+    <nav class="document-nav" aria-label="On this page">
+      <p class="eyebrow">On this page</p>
+      <a href="#method">Method</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#seeding">QAOA seeding</a>
+      <a href="#artifacts">Manuscript and code</a>
+    </nav>
+    <div class="project-documents">
+      <section class="project" id="method" aria-labelledby="method-title">
+        <h2 id="method-title">Which locations are worth searching?</h2>
+        <p class="intro">A city grid offers many places to put a charger. Choosing a fixed number of sites becomes expensive as the grid grows, especially when the value of a site depends on the other sites chosen.</p>
+        <p>I formulated charger placement as a six-term quadratic unconstrained binary optimization (QUBO) objective, accounting for factors such as demand, existing infrastructure, and spacing. I designed a three-tier reduction procedure that screens cells before a classical genetic algorithm searches for placements with exactly the requested number of stations.</p>
+        <p>The procedure combines conditional screening, elimination using bounds, and heuristic spatial compression. The final tier does most of the pruning on larger grids, where exhaustive checks of optimum retention are impractical.</p>
+      </section>
+      <section class="project" id="results" aria-labelledby="results-title">
+        <h2 id="results-title">What candidate reduction buys</h2>
+        <p>A global optimum survived reduction in all 49 synthetic test configurations small enough to enumerate. On larger grids, a fixed-budget genetic algorithm matched or improved on the full-grid search score in 20 of 28 cases.</p>
+        <figure class="project-figure candidate-figure">
+          <figcaption><div><p class="eyebrow">Synthetic planning scenarios</p><p class="figure-heading">Candidate cells removed</p></div></figcaption>
+          <div class="candidate-chart" role="group" aria-label="Mean reduction by family at the reported grid sizes">
+            <div class="candidate-row"><span>Small city <small>· 128 cells</small></span><div class="candidate-bar" aria-hidden="true"><i style="--removed:62.6%"></i></div><strong>62.6%</strong></div>
+            <div class="candidate-row"><span>Medium city <small>· 256 cells</small></span><div class="candidate-bar" aria-hidden="true"><i style="--removed:56.9%"></i></div><strong>56.9%</strong></div>
+            <div class="candidate-row"><span>Large city <small>· 512 cells</small></span><div class="candidate-bar" aria-hidden="true"><i style="--removed:60.7%"></i></div><strong>60.7%</strong></div>
+            <div class="candidate-row"><span>Metro region <small>· 768 cells</small></span><div class="candidate-bar" aria-hidden="true"><i style="--removed:76.4%"></i></div><strong>76.4%</strong></div>
+          </div>
+          <p class="figure-text">Mean candidate reduction by family. The full width represents 100% of the starting grid.</p>
+        </figure>
+        <table>
+          <caption>Median speedup of reduced-grid search, relative to full-grid search</caption>
+          <thead><tr><th scope="col">Experiment</th><th scope="col">Genetic search</th><th scope="col">Including reduction</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">28 fixed-grid benchmarks</th><td>3.58×</td><td>1.35×</td></tr>
+            <tr><th scope="row">900-cell resolution tests</th><td>25.5×</td><td>1.58×</td></tr>
+          </tbody>
+        </table>
+        <p>In the 900-cell tests, reduction removed 87.4% of candidates on average. The mean paired objective gap was 0.024%, with individual cases improving or worsening. These are synthetic-grid results.</p>
+      </section>
+      <section class="project" id="seeding" aria-labelledby="seeding-title">
+        <h2 id="seeding-title">Can quantum sampling improve the starting point?</h2>
+        <p>I integrated a simulated quantum approximate optimization algorithm (QAOA) that preserves the required station count. Feasible samples can seed the classical genetic search.</p>
+        <p>The effect of QAOA seeding on final placement quality remains open. The manuscript describes a planned comparison against random and greedy seeds at matched search budgets. The timing improvements above come from classical candidate reduction.</p>
+      </section>
+      <section class="project" id="artifacts" aria-labelledby="artifacts-title">
+        <h2 id="artifacts-title">Manuscript and code</h2>
+        <div class="sources"><a href="papers/hgqa-manuscript.pdf">Read the manuscript (PDF)</a><a href="https://github.com/Abhi-Muvva/HGQA">Browse the code</a></div>
+      </section>
+    </div>
+  </div>
+  <nav class="frame case-nav" aria-label="Explore more research">
+    <a rel="prev" href="frasci.html"><span>Previous case study</span>FRASCI</a>
+    <a rel="next" href="qflow.html"><span>Next case study</span>QFlow on hydrogen chains</a>
+  </nav>
+</main>
+<footer class="site-footer" id="contact"><div class="frame contact">
+  <div><p class="eyebrow">Contact</p><h2>Abhi Muvva</h2></div>
+  <div class="contact-links"><a href="mailto:muvvabhi@gmail.com">muvvabhi@gmail.com</a><a href="cv.html">CV</a><a href="https://github.com/Abhi-Muvva">GitHub</a><a href="https://www.linkedin.com/in/abhimuvva/">LinkedIn</a></div>
+</div></footer>
+</body>
+</html>

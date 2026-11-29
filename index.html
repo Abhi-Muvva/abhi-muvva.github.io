@@ -1,1029 +1,292 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Abhi Muvva — Quantum Algorithms Researcher</title>
-<meta name="description" content="Abhi Muvva — MS Physics (Quantum Computing) at UW–Madison. Building quantum algorithms, error mitigation, and near-term hardware solutions.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="wordmark.css">
-<noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style></noscript>
-<style>
-  :root {
-    --bg-primary: #07080d;
-    --bg-card: #0e1018;
-    --bg-card-hover: #141824;
-    --border-subtle: rgba(163, 213, 240, 0.08);
-    --border-glow: rgba(163, 213, 240, 0.25);
-    --accent: #a3d5f0;
-    --accent-dim: rgba(163, 213, 240, 0.15);
-    --accent-warm: #b5abc9;
-    --text-primary: #eef0f7;
-    --text-secondary: #aeb3c5;
-    --text-dim: #969db3;
-    --tag-bg: rgba(163, 213, 240, 0.08);
-    --tag-border: rgba(163, 213, 240, 0.15);
-    --gradient-glow: none;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html {
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: var(--text-dim) transparent;
-  }
-
-  body {
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: 'Geist', system-ui, sans-serif;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-
-  /* Ambient glow */
-  .ambient {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(120px);
-    pointer-events: none;
-    z-index: 0;
-  }
-  .ambient-1 {
-    width: 500px; height: 500px;
-    background: rgba(163, 213, 240, 0.02);
-    top: -10%; left: -5%;
-    animation: drift 20s ease-in-out infinite alternate;
-  }
-  .ambient-2 {
-    width: 400px; height: 400px;
-    background: rgba(181, 171, 201, 0.018);
-    bottom: 10%; right: -5%;
-    animation: drift 25s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes drift {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(40px, 30px); }
-  }
-
-  .container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 24px;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Nav */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    background: rgba(7, 8, 13, 0.9);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-  nav .container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 60px;
-  }
-  .nav-links { display: flex; gap: 28px; }
-  .nav-links a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    transition: color 0.25s;
-  }
-  .nav-links a:hover { color: var(--accent); }
-  .nav-links a.active {
-    color: var(--accent);
-    position: relative;
-  }
-  .nav-links a.active::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--accent);
-    border-radius: 1px;
-  }
-
-  /* Hero */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    padding-top: 60px;
-    position: relative;
-  }
-  .hero .container {
-    display: block;
-  }
-  .hero-content {
-    opacity: 0;
-    animation: fadeUp 0.6s 0.2s forwards;
-    position: relative;
-    z-index: 1;
-  }
-  .hero-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    color: var(--accent);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-  }
-  .hero h1 {
-    font-size: clamp(2.8rem, 6vw, 5rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    margin-bottom: 20px;
-  }
-  .hero h1 .accent { color: var(--accent); }
-  .hero-sub {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    max-width: 520px;
-    line-height: 1.7;
-    font-weight: 400;
-  }
-  .hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-top: 32px;
-  }
-  .hero-links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 22px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.25s;
-  }
-  .btn-primary {
-    background: var(--accent);
-    color: var(--bg-primary);
-  }
-  .btn-primary:hover {
-    box-shadow: 0 0 24px rgba(163, 213, 240, 0.3);
-    transform: translateY(-1px);
-  }
-  .btn-ghost {
-    border: 1px solid var(--border-glow);
-    color: var(--accent);
-  }
-  .btn-ghost:hover { background: var(--accent-dim); }
-
-  /* Bloch sphere — global fixed background */
-  .bloch-bg {
-    --bloch-ice: #def4ff;
-    --bloch-state: #f0faff;
-    position: fixed;
-    top: -300px;
-    right: -200px;
-    width: 720px;
-    opacity: 0.13;
-    pointer-events: none;
-    z-index: 0;
-    will-change: transform;
-    transform-origin: 50% 49%;
-    /* Initial mask: south half visible (|1⟩), feathered ±20° */
-    mask-image: conic-gradient(from 0deg at 50% 49%,
-      transparent 70deg, black 90deg, black 270deg, transparent 290deg);
-    -webkit-mask-image: conic-gradient(from 0deg at 50% 49%,
-      transparent 70deg, black 90deg, black 270deg, transparent 290deg);
-  }
-  .bloch-bg svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  /* Sections */
-  section { padding: 100px 0 60px; }
-  .section-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--accent);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .section-title {
-    font-size: 2.2rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 48px;
-  }
-
-  /* Project cards */
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 28px;
-    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    position: relative;
-    overflow: hidden;
-    cursor: default;
-  }
-  .card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--gradient-glow);
-    opacity: 0;
-    transition: opacity 0.35s;
-  }
-  .card:hover {
-    border-color: var(--border-glow);
-    background: var(--bg-card-hover);
-  }
-  .card:hover::before { opacity: 1; }
-  .card-status {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-    background: var(--accent-dim);
-    padding: 3px 10px;
-    border-radius: 100px;
-    align-self: flex-start;
-    margin-bottom: 14px;
-  }
-  .card-status.completed { color: #34d399; background: rgba(52, 211, 153, 0.12); }
-  .card h3 {
-    font-size: 1.18rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-    line-height: 1.3;
-  }
-  .card p {
-    color: var(--text-secondary);
-    font-size: 1rem;
-    line-height: 1.55;
-    margin-bottom: 18px;
-    position: relative;
-  }
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    position: relative;
-  }
-  .tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: var(--tag-bg);
-    border: 1px solid var(--tag-border);
-    color: var(--accent);
-    letter-spacing: 0.02em;
-  }
-  .tag.purple {
-    background: rgba(181, 171, 201, 0.1);
-    border-color: rgba(181, 171, 201, 0.2);
-    color: var(--accent-warm);
-  }
-  .card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: auto;
-    padding-top: 18px;
-    position: relative;
-  }
-  .card-repo {
-    position: relative;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 4px 10px;
-    border: 1px solid var(--border-glow);
-    border-radius: 6px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .card-repo:hover { background: var(--tag-bg); }
-
-  .card h3 a { color: inherit; text-decoration: none; }
-  .card h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-  }
-  .card:hover h3 a { color: var(--accent); }
-  .card h3 a:focus-visible::after {
-    outline: 2px solid var(--accent);
-    outline-offset: -3px;
-    border-radius: 14px;
-  }
-  .card .project-result {
-    color: var(--accent);
-    font: 0.8rem/1.5 'JetBrains Mono', monospace;
-    margin-bottom: 14px;
-  }
-
-  /* Timeline */
-  .timeline { position: relative; padding-left: 32px; }
-  .timeline::before {
-    content: '';
-    position: absolute;
-    left: 6px; top: 8px; bottom: 8px;
-    width: 1px;
-    background: linear-gradient(to bottom, var(--accent), var(--text-dim), transparent);
-  }
-  .timeline-item {
-    position: relative;
-    margin-bottom: 40px;
-  }
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: -29px; top: 8px;
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 10px rgba(163, 213, 240, 0.4);
-  }
-  .timeline-date {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    color: var(--text-dim);
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-  .timeline-item h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 3px; }
-  .timeline-item .org { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 10px; }
-  .timeline-item p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.65; max-width: 600px; }
-
-  /* Skills */
-  .skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
-  }
-  .skill-group {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 24px;
-    transition: border-color 0.3s;
-  }
-  .skill-group:hover { border-color: var(--border-glow); }
-  .skill-group h4 {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--accent);
-    margin-bottom: 14px;
-  }
-  .skill-group .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .skill-tag {
-    font-size: 0.82rem;
-    padding: 5px 12px;
-    border-radius: 6px;
-    background: rgba(255,255,255,0.04);
-    color: var(--text-secondary);
-    border: 1px solid rgba(255,255,255,0.06);
-    transition: all 0.2s;
-  }
-  .skill-tag:hover {
-    background: var(--accent-dim);
-    color: var(--accent);
-    border-color: var(--tag-border);
-  }
-
-  /* Education */
-  .edu-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 20px;
-  }
-  .edu-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 28px;
-    transition: border-color 0.3s;
-  }
-  .edu-card:hover { border-color: var(--border-glow); }
-  .edu-card .degree { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
-  .edu-card .school { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2px; }
-  .edu-card .dates { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--text-dim); }
-  .edu-card .gpa { margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent); }
-
-  /* Contact */
-  .contact-row { display: flex; gap: 16px; flex-wrap: wrap; }
-  .contact-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 24px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    color: var(--text-primary);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: all 0.25s;
-  }
-  .contact-link:hover {
-    border-color: var(--border-glow);
-    background: var(--bg-card-hover);
-    transform: translateY(-2px);
-  }
-  .contact-link .icon {
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-  }
-
-  footer {
-    border-top: 1px solid var(--border-subtle);
-    padding: 32px 0;
-    margin-top: 80px;
-    text-align: center;
-    color: var(--text-dim);
-    font-size: 0.8rem;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  @media (max-width: 768px) {
-    .bloch-bg { width: 380px; top: -160px; right: -100px; opacity: 0.08; }
-    .hero-links { justify-content: center; }
-    .hero-sub { margin-left: auto; margin-right: auto; }
-    .hero .container { text-align: center; }
-  }
-  @media (max-width: 640px) {
-    .nav-links { gap: 16px; }
-    .nav-links a { font-size: 0.75rem; }
-    .hero h1 { font-size: 2.4rem; }
-    .projects-grid { grid-template-columns: 1fr; }
-    .skills-grid { grid-template-columns: 1fr; }
-    .edu-cards { grid-template-columns: 1fr; }
-    section { padding: 70px 0 40px; }
-    .contact-row { flex-direction: column; }
-  }
-
-  /* Skip link */
-  .skip-link {
-    position: absolute;
-    top: -100%;
-    left: 16px;
-    background: var(--accent);
-    color: var(--bg-primary);
-    padding: 8px 18px;
-    border-radius: 0 0 8px 8px;
-    font-weight: 600;
-    font-size: 0.875rem;
-    text-decoration: none;
-    z-index: 200;
-    transition: top 0.2s;
-  }
-  .skip-link:focus { top: 0; }
-
-  /* Focus styles */
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  /* Reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-    html { scroll-behavior: auto; }
-    .hero-content { opacity: 1; animation: none; }
-    .reveal { opacity: 1; transform: none; transition: none; }
-  }
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e8">
+<meta name="description" content="Abhi Muvva’s research portfolio in quantum algorithms and computational science.">
+<title>Quantum Computing Research | Abhi Muvva</title>
+<link rel="stylesheet" href="assets/site.css?v=portfolio-polish">
+<script defer src="assets/bloch.js?v=state-trail"></script>
+<script defer src="assets/research-figures.js?v=portfolio-refinements"></script>
+<script defer src="assets/journey.js?v=journey-grid"></script>
+<script defer src="assets/viewport-focus.js?v=homepage-chapters"></script>
 </head>
-<body>
-
-<a href="#main-content" class="skip-link">Skip to main content</a>
-
-<div class="ambient ambient-1"></div>
-<div class="ambient ambient-2"></div>
-
-<!-- Nav -->
-<nav aria-label="Primary navigation">
-  <div class="container">
-    <div class="nav-logo"><span>A</span><span class="nav-logo-thin">bhi</span><span>M</span><span class="nav-logo-thin">uvva</span></div>
-    <div class="nav-links">
-      <a href="#projects">Projects</a>
-      <a href="#experience">Experience</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </div>
+<body class="home-page">
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="frame site-header">
+  <a class="wordmark" href="index.html" aria-label="Abhi Muvva, home">Abhi Muvva</a>
+  <nav aria-label="Primary navigation">
+    <a href="projects.html">Research</a><a href="index.html#education">Journey</a><a href="#contact">Contact</a><a class="nav-cv" href="cv.html">CV</a>
+  </nav>
+</header>
+<main id="main-content" tabindex="-1">
+<section data-reading-chapter aria-labelledby="hero-title">
+  <div class="frame homepage-hero reading-spread">
+  <div class="identity">
+    <p class="eyebrow">Quantum computing researcher</p>
+    <h1 id="hero-title">Abhi <em>Muvva</em></h1>
+    <p class="hero-intro">Quantum algorithms &amp; computational science.</p>
+    <p class="degrees">MS in Physics–Quantum Computing, UW–Madison</p>
+    <div class="hero-actions"><a class="button filled" href="#projects">Selected research</a><a class="button outline" href="cv.html">Read my CV</a></div>
   </div>
-</nav>
-
-<main id="main-content">
-
-<!-- Hero -->
-<section class="hero">
-  <div class="container">
-    <div class="hero-content">
-      <div class="hero-label">Quantum Algorithms Researcher</div>
-      <h1>Abhi <span class="accent">Muvva</span></h1>
-      <p class="hero-sub">
-        I work on quantum algorithms for tricky molecules, and I like finding out what still works when real hardware gets noisy.
-      </p>
-      <div class="hero-links">
-        <a href="#projects" class="btn-primary">View Projects</a>
-        <a href="mailto:muvvabhi@gmail.com" class="btn-ghost">Get in Touch</a>
-        <a href="CV.pdf" target="_blank" rel="noopener noreferrer" class="btn-ghost">View CV</a>
-      </div>
-    </div>
-    <div class="bloch-bg" aria-hidden="true">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" class="hero-img" role="img" aria-label="Bloch sphere — a geometric representation of a single qubit state">
-        <defs>
-          <marker id="arr-axis" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
-            <polygon points="0 0, 6 2.5, 0 5" fill="var(--bloch-ice)" opacity="0.5"/>
-          </marker>
-          <marker id="arr-psi" markerWidth="6" markerHeight="5" refX="5" refY="2.5" orient="auto">
-            <polygon points="0 0, 6 2.5, 0 5" fill="var(--bloch-state)"/>
-          </marker>
-        </defs>
-
-        <!-- Sphere outline -->
-        <circle cx="200" cy="215" r="148" fill="none" stroke="var(--bloch-ice)" stroke-width="1.2" opacity="0.2"/>
-
-        <!-- Equatorial ellipse back (dashed) -->
-        <path d="M 52 215 A 148 46 0 0 0 348 215" fill="none" stroke="var(--bloch-ice)" stroke-width="1" stroke-dasharray="3,4" opacity="0.15"/>
-
-        <!-- Equatorial ellipse front (solid) -->
-        <path d="M 52 215 A 148 46 0 0 1 348 215" fill="none" stroke="var(--bloch-ice)" stroke-width="1" opacity="0.25"/>
-
-        <!-- Z axis -->
-        <line x1="200" y1="52" x2="200" y2="374" stroke="var(--bloch-ice)" stroke-width="1.2" opacity="0.4" marker-end="url(#arr-axis)"/>
-
-        <!-- X axis -->
-        <line x1="200" y1="215" x2="368" y2="215" stroke="var(--bloch-ice)" stroke-width="1.2" opacity="0.4" marker-end="url(#arr-axis)"/>
-
-        <!-- Y axis (projected lower-left) -->
-        <line x1="200" y1="215" x2="106" y2="278" stroke="var(--bloch-ice)" stroke-width="1.2" opacity="0.4" marker-end="url(#arr-axis)"/>
-
-        <!-- θ arc from z-axis to state vector -->
-        <path d="M 200 170 A 45 45 0 0 1 236 190" fill="none" stroke="var(--bloch-state)" stroke-width="1" opacity="0.18"/>
-
-        <!-- φ arc on equatorial plane -->
-        <path d="M 258 215 A 58 18 0 0 0 237 233" fill="none" stroke="var(--bloch-ice)" stroke-width="1" stroke-dasharray="2,3" opacity="0.22"/>
-
-        <!-- Projection line vertical from tip to equator -->
-        <line x1="290" y1="98" x2="290" y2="215" stroke="var(--bloch-state)" stroke-width="1" stroke-dasharray="3,3" opacity="0.22"/>
-
-        <!-- Projection line horizontal from center to below tip -->
-        <line x1="200" y1="215" x2="290" y2="215" stroke="var(--bloch-state)" stroke-width="1" stroke-dasharray="3,3" opacity="0.22"/>
-
-        <!-- State vector |ψ⟩ -->
-        <line x1="200" y1="215" x2="290" y2="98" stroke="var(--bloch-state)" stroke-width="2" opacity="0.85" marker-end="url(#arr-psi)"/>
-
-        <!-- Glow dot at tip -->
-        <circle cx="290" cy="98" r="3.5" fill="var(--bloch-state)" opacity="0.7"/>
-        <circle cx="290" cy="98" r="9" fill="var(--bloch-state)" opacity="0.08"/>
-
-        <!-- Center dot -->
-        <circle cx="200" cy="215" r="2.5" fill="var(--bloch-ice)" opacity="0.5"/>
-
-        <!-- Labels -->
-        <text x="200" y="42" text-anchor="middle" fill="var(--bloch-state)" opacity="0.6" font-size="14" font-family="JetBrains Mono, monospace">|0⟩</text>
-        <text x="200" y="410" text-anchor="middle" fill="var(--bloch-state)" opacity="0.6" font-size="14" font-family="JetBrains Mono, monospace">|1⟩</text>
+  <div class="qubit-station" role="group" aria-label="Interactive Bloch sphere">
+    <div class="sphere-plane">
+      <svg class="sphere" viewBox="16 -10 405 400" role="img" aria-labelledby="sphere-title">
+        <title id="sphere-title">Bloch sphere</title>
+        <circle class="sphere-shell" cx="200" cy="190" r="130"/>
+        <g id="sphere-grid"><ellipse cx="200" cy="190" rx="130" ry="44.46" class="sphere-grid"/></g>
+        <g id="sphere-axes"></g>
+        <g id="sphere-orbits">
+          <path class="orbit-track" id="theta-orbit"/>
+          <path class="orbit-track" id="phi-orbit"/>
+          <circle class="orbit-dot" id="theta-handle" r="3.4"/>
+          <circle class="orbit-dot" id="phi-handle" r="3.4"/>
+        </g>
+        <g class="state-shaft">
+          <path class="state-trail" id="state-trail"/>
+          <line class="state-ghost" id="state-ghost" x1="200" y1="190" hidden/>
+          <line class="vector-shadow" id="state-shadow" x1="200" y1="190" x2="312.58" y2="212.23"/>
+          <line class="vector" id="state-vector" x1="200" y1="190" x2="312.58" y2="212.23"/>
+        </g>
+        <circle class="vector-origin" cx="200" cy="190" r="3"/>
+        <g id="sphere-endpoints"></g>
+        <circle class="vector-halo" id="state-halo" r="10"/>
+        <circle class="vector-tip" id="vector-tip" cx="312.58" cy="212.23" r="4.7"/>
       </svg>
-    </div>
-  </div>
-</section>
-
-<!-- Projects -->
-<section id="projects">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Research &amp; Projects</div>
-      <h2 class="section-title">Projects I’ve Worked On</h2>
-    </div>
-    <div class="projects-grid">
-
-      <div class="card reveal">
-        <span class="card-status">Ongoing</span>
-        <h3><a href="projects.html#frasci">FRASCI</a></h3>
-        <p>Can we split a tough molecule into smaller pieces and still capture how its electrons interact?</p>
-        <p class="project-result">Six molecular benchmarks</p>
-        <div class="card-tags">
-          <span class="tag">Python</span>
-          <span class="tag">PySCF</span>
-          <span class="tag">TrimCI</span>
-          <span class="tag purple">Quantum Chemistry</span>
-        </div>
-        <div class="card-actions">
-          <a href="https://github.com/Abhi-Muvva/FRASCI" target="_blank" rel="noopener noreferrer" class="card-repo" aria-label="FRASCI: Code (opens in a new tab)">Code</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="card-status completed">Completed</span>
-        <h3><a href="projects.html#qflow">QFlow Replication</a></h3>
-        <p>I rebuilt QFlow for two hydrogen chains to see how close it gets to exact energies.</p>
-        <p class="project-result">0.4–12.7 mHa above exact diagonalization</p>
-        <div class="card-tags">
-          <span class="tag">Python</span>
-          <span class="tag">PySCF</span>
-          <span class="tag">PennyLane</span>
-          <span class="tag purple">Quantum Algorithms</span>
-        </div>
-        <div class="card-actions">
-          <a href="https://github.com/Abhi-Muvva/qflow" target="_blank" rel="noopener noreferrer" class="card-repo" aria-label="QFlow: Code (opens in a new tab)">Code</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="card-status">Ongoing</span>
-        <h3><a href="projects.html#hgqa">HGQA: EV Charger Placement</a></h3>
-        <p>Where should the next chargers go? I tested whether quantum simulation helps a classical optimizer find better sites.</p>
-        <p class="project-result">1.36× classical speedup from pruning</p>
-        <div class="card-tags">
-          <span class="tag">Qiskit</span>
-          <span class="tag">QAOA</span>
-          <span class="tag">Qiskit Aer</span>
-          <span class="tag purple">Optimization</span>
-        </div>
-        <div class="card-actions">
-          <a href="https://github.com/Abhi-Muvva/HGQA" target="_blank" rel="noopener noreferrer" class="card-repo" aria-label="HGQA: Code (opens in a new tab)">Code</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="card-status completed">Completed</span>
-        <h3><a href="projects.html#rb-zne">Randomized Benchmarking + Zero-Noise Extrapolation</a></h3>
-        <p>I turned up the noise on purpose to estimate how two superconducting gates would behave at zero noise.</p>
-        <p class="project-result">99.97% and 99.83% extrapolated fidelity</p>
-        <div class="card-tags">
-          <span class="tag">QUA</span>
-          <span class="tag">Python</span>
-          <span class="tag purple">Error Mitigation</span>
-        </div>
-        <div class="card-actions">
-          <a href="https://github.com/Abhi-Muvva/RB_ZNE" target="_blank" rel="noopener noreferrer" class="card-repo" aria-label="Randomized benchmarking with zero-noise extrapolation: Code (opens in a new tab)">Code</a>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="card-status completed">Completed</span>
-        <h3><a href="projects.html#neutral-atoms">Neutral-Atom Processor Simulator</a></h3>
-        <p>I simulated what happens between the circuit diagram and the gate, down at the laser-pulse level.</p>
-        <div class="card-tags">
-          <span class="tag">QuTiP</span>
-          <span class="tag">Qiskit</span>
-          <span class="tag">Python</span>
-          <span class="tag purple">Hardware Simulation</span>
-        </div>
-      </div>
-
-      <div class="card reveal">
-        <span class="card-status completed">Completed</span>
-        <h3><a href="projects.html#wisq">WISQ Compiler Enhancement</a></h3>
-        <p>I added checks for whether an optimized circuit still does the same job and what it costs to run.</p>
-        <p class="project-result">647 → 450 estimated T states</p>
-        <div class="card-tags">
-          <span class="tag">Qiskit</span>
-          <span class="tag">Q#</span>
-          <span class="tag purple">Compilers</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- Experience -->
-<section id="experience">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Experience</div>
-      <h2 class="section-title">Where I've Worked</h2>
-    </div>
-    <div class="timeline">
-      <div class="timeline-item reveal">
-        <div class="timeline-date">Apr 2025 — Present</div>
-        <h3>Graduate Researcher</h3>
-        <div class="org">University of Wisconsin–Madison · Dr. Matthew Otten</div>
-        <p>Independent replication of QFlow quantum flow algorithm. Designing novel extensions including gradient-norm-driven active-space pruning and ADMM consensus coupling.</p>
-      </div>
-      <div class="timeline-item reveal">
-        <div class="timeline-date">Jul 2023 — Oct 2023</div>
-        <h3>Visiting Student Researcher — CyberVSR</h3>
-        <div class="org">Rochester Institute of Technology · Dr. Ahmed Hamza</div>
-        <p>WGAN-GP based password guessing model. Collected and processed leaked-password datasets with semantic and syntactic validation modules.</p>
-      </div>
-      <div class="timeline-item reveal">
-        <div class="timeline-date">Jun 2023 — Jul 2023</div>
-        <h3>Research Intern</h3>
-        <div class="org">QMatter Labs · Hyderabad</div>
-        <p>Hybrid classical–quantum genetic algorithm for EV charging station placement. Grid-based QUBO encoding for scalable area-level optimization.</p>
+      <div class="sphere-interactions" hidden>
+        <button type="button" class="sphere-reset" aria-label="Reset Bloch sphere"></button>
+        <button type="button" class="state-shaft-grip" id="state-shaft-grip" aria-hidden="true" tabindex="-1"></button>
+        <button type="button" class="orbit-grip" id="theta-grip" aria-hidden="true" tabindex="-1"></button>
+        <button type="button" class="orbit-grip" id="phi-grip" aria-hidden="true" tabindex="-1"></button>
+        <button type="button" class="state-grip" id="state-grip" aria-hidden="true" tabindex="-1"></button>
+        <div class="angle-scrub" id="theta-scrub" role="slider" tabindex="0" aria-label="Polar angle" aria-valuemin="0" aria-valuemax="180" aria-valuenow="90"><i>θ</i> <span>90°</span></div>
+        <div class="angle-scrub" id="phi-scrub" role="slider" tabindex="0" aria-label="Azimuthal angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><i>φ</i> <span>0°</span></div>
       </div>
     </div>
   </div>
-</section>
-
-<!-- Education -->
-<section id="education">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Education</div>
-      <h2 class="section-title">Background</h2>
-    </div>
-    <div class="edu-cards">
-      <div class="edu-card reveal">
-        <div class="degree">MS Physics — Quantum Computing</div>
-        <div class="school">University of Wisconsin–Madison</div>
-        <div class="dates">Sep 2024 — Present</div>
-        <div class="gpa">GPA 3.73 / 4.00</div>
-      </div>
-      <div class="edu-card reveal">
-        <div class="degree">BTech Artificial Intelligence</div>
-        <div class="school">Mahindra University, Hyderabad</div>
-        <div class="dates">Aug 2020 — May 2024</div>
-        <div class="gpa">GPA 7.43 / 10.00</div>
-      </div>
-    </div>
   </div>
 </section>
-
-<!-- Skills -->
-<section id="skills">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Technical Skills</div>
-      <h2 class="section-title">Toolkit</h2>
+<section class="research" id="projects" aria-labelledby="research-title">
+  <div class="frame narrative-heading"><h2 id="research-title">Selected research</h2><a href="projects.html">All research</a></div>
+  <article class="feature-chapter" id="frasci" data-reading-chapter aria-labelledby="frasci-title">
+    <div class="frame feature-lead reading-spread">
+      <div class="project-copy">
+        <p class="eyebrow">FRASCI · Manuscript in preparation</p>
+        <h3 id="frasci-title">Recovering correlation across fragments</h3>
+        <p class="project-detail">Solving a molecule in pieces leaves out some of the ways electrons in different fragments affect one another. FRASCI adds selected electronic configurations to recover those interactions. Working with Matthew Otten, I implemented recovery solvers and tested them against reference energies.</p>
+        <div class="text-links"><a href="frasci.html">FRASCI case study</a><a href="papers/frasci-manuscript.pdf">Manuscript</a><a href="https://github.com/Abhi-Muvva/FRASCI">Code</a></div>
+      </div>
+      <figure class="fragment-plate recovery-plate" data-recovery>
+        <figcaption><span>Bisdiazene · fixed-orbital recovery</span><span>10 active electrons · 10 active orbitals</span></figcaption>
+        <div class="recovery-graphic">
+          <svg viewBox="0 0 408 143" role="img" aria-labelledby="recovery-home-title recovery-home-desc">
+            <title id="recovery-home-title">Bisdiazene energy above the full configuration interaction reference</title>
+            <desc id="recovery-home-desc">The gap drops from 15.729 to 0.778 millihartree as selected determinants are added. Checkpoints are evenly spaced on the horizontal axis.</desc>
+            <path class="recovery-guide" d="M27 16H401M27 64H401M27 112H401"/>
+            <g class="recovery-axis">
+              <text x="20" y="20" text-anchor="end">16</text><text x="20" y="68" text-anchor="end">8</text><text x="20" y="116" text-anchor="end">0</text>
+            <text x="43" y="134" text-anchor="middle">Parent</text>
+            <text x="159" y="134" text-anchor="middle">1k</text>
+            <text x="275" y="134" text-anchor="middle">10k</text>
+            <text x="391" y="134" text-anchor="middle">55.7k</text>
+            </g>
+            <polyline class="recovery-line" points="43,17.62 101,17.76 159,103.93 217,107.26 275,107.33 333,107.33 391,107.33"/>
+            <circle class="recovery-dot" cx="43" cy="17.62" r="3.7"/>
+            <circle class="recovery-dot" cx="101" cy="17.76" r="3.7"/>
+            <circle class="recovery-dot" cx="159" cy="103.93" r="3.7"/>
+            <circle class="recovery-dot" cx="217" cy="107.26" r="3.7"/>
+            <circle class="recovery-dot" cx="275" cy="107.33" r="3.7"/>
+            <circle class="recovery-dot" cx="333" cy="107.33" r="3.7"/>
+            <circle class="recovery-dot is-current" cx="391" cy="107.33" r="3.7"/>
+          </svg>
+          <div class="recovery-targets" role="group" aria-label="Saved recovery checkpoints">
+          <button type="button" class="recovery-checkpoint" aria-label="Contracted Parent, 15.729 millihartree above FCI" aria-pressed="false" data-checkpoint="0" data-count="Contracted Parent" data-checkpoint-gap="15.729" style="--x:10.539%;--y:12.324%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="10 selected determinants, 15.706 millihartree above FCI" aria-pressed="false" data-checkpoint="1" data-count="10 selected determinants" data-checkpoint-gap="15.706" style="--x:24.755%;--y:12.423%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="1,000 selected determinants, 1.346 millihartree above FCI" aria-pressed="false" data-checkpoint="2" data-count="1,000 selected determinants" data-checkpoint-gap="1.346" style="--x:38.971%;--y:72.676%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="5,000 selected determinants, 0.790 millihartree above FCI" aria-pressed="false" data-checkpoint="3" data-count="5,000 selected determinants" data-checkpoint-gap="0.790" style="--x:53.186%;--y:75.008%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="10,000 selected determinants, 0.779 millihartree above FCI" aria-pressed="false" data-checkpoint="4" data-count="10,000 selected determinants" data-checkpoint-gap="0.779" style="--x:67.402%;--y:75.054%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="20,000 selected determinants, 0.778 millihartree above FCI" aria-pressed="false" data-checkpoint="5" data-count="20,000 selected determinants" data-checkpoint-gap="0.778" style="--x:81.618%;--y:75.059%"></button>
+          <button type="button" class="recovery-checkpoint" aria-label="55,688 selected determinants, 0.778 millihartree above FCI" aria-pressed="true" data-checkpoint="6" data-count="55,688 selected determinants" data-checkpoint-gap="0.778" style="--x:95.833%;--y:75.059%"></button>
+          </div>
+        </div>
+        <p class="figure-reading" aria-live="polite"><span data-recovery-count>55,688 selected determinants</span> · <strong data-recovery-gap>0.778</strong> mHa above FCI</p>
+        <p class="figure-text">Saved checkpoints · 95.1% of the Parent-to-FCI gap closed at the final checkpoint.</p>
+      </figure>
     </div>
-    <div class="skills-grid">
-      <div class="skill-group reveal">
-        <h4>Quantum Frameworks</h4>
-        <div class="tags">
-          <span class="skill-tag">Qiskit</span>
-          <span class="skill-tag">Cirq</span>
-          <span class="skill-tag">PennyLane</span>
-          <span class="skill-tag">Qrisp</span>
-          <span class="skill-tag">OpenQASM3</span>
-          <span class="skill-tag">Q#</span>
-          <span class="skill-tag">Qualtran</span>
-          <span class="skill-tag">QUA</span>
-          <span class="skill-tag">openFermion</span>
-          <span class="skill-tag">QuTiP</span>
-          <span class="skill-tag">PySCF</span>
-        </div>
+  </article>
+  <div class="evcp-band" id="evcp" data-reading-chapter>
+    <article class="frame spread reverse evcp reading-spread" aria-labelledby="evcp-title">
+      <div class="project-copy">
+        <p class="eyebrow">EVCP · Manuscript in preparation</p>
+        <h3 id="evcp-title">EV charging station placement</h3>
+        <p class="project-detail">A city grid offers many possible charger locations. With Jayasri Dontabhaktuni, I modeled how to choose a fixed number of sites and developed a screening method that narrows the search using the same objective.</p>
+        <div class="text-links"><a href="evcp.html">EVCP case study</a><a href="papers/hgqa-manuscript.pdf">Manuscript</a><a href="https://github.com/Abhi-Muvva/HGQA">Code</a></div>
       </div>
-      <div class="skill-group reveal">
-        <h4>Languages</h4>
-        <div class="tags">
-          <span class="skill-tag">Python</span>
-          <span class="skill-tag">MATLAB</span>
-          <span class="skill-tag">C++</span>
-          <span class="skill-tag">MySQL</span>
+      <!-- Screening reproduced against the saved resolution-scaling case small_city_corridor_N225.json (225 cells, K=57). Placement uses the saved pruned GA run, seed 0. -->
+      <figure class="project-figure placement" data-placement data-stage="pruned" data-size="15" data-retained="32,53,55,56,57,63,69,70,71,72,82,83,84,85,86,87,88,96,97,98,99,100,102,103,110,112,113,114,115,117,118,125,127,128,129,130,131,132,133,139,140,145,146,147,153,154,155,161,162,163,167,169,170,176,177,178,192" data-selected="71,128,146,192">
+        <figcaption><div><p class="eyebrow">Synthetic small-city corridor · 15 × 15</p><h4>Screen the grid before selecting sites</h4></div></figcaption>
+        <div class="placement-comparison">
+          <svg viewBox="0 0 246 246" role="img" aria-labelledby="placement-title placement-description">
+            <title id="placement-title">Candidate screening for EV charging station placement</title>
+            <desc id="placement-description">Fifty-seven of 225 candidate cells survive screening in the synthetic corridor.</desc>
+            <defs>
+              <pattern id="planning-grid" x="18" y="18" width="14" height="14" patternUnits="userSpaceOnUse">
+                <path class="city-grid-rule" d="M0 14V0H14"/>
+              </pattern>
+            </defs>
+            <rect class="city-land" x="18" y="18" width="210" height="210"/>
+            <path class="city-green" d="M18 18H74V60H46V88H18ZM186 172H228V228H158V200H186ZM18 172H46V228H18Z"/>
+            <path class="city-blocks" d="M90 32h26v21H90zm42 1h36v18h-36zm56-2h25v42h-25zm-84 72h42v22h-42zm57 45h30v23h-30zM51 90h29v21H51zm12 52h31v27H63zm50 42h39v28h-39zm-55 12h28v17H58z"/>
+            <rect x="18" y="18" width="210" height="210" fill="url(#planning-grid)"/>
+            <path class="city-local-roads" d="M18 74H228M18 144H228M18 186H228M74 18V228M130 18V228M186 18V228"/>
+            <path class="city-corridor" d="M18 197C77 168 119 121 153 91S200 63 228 46"/>
+            <g class="city-candidates" aria-hidden="true"></g>
+            <g class="city-stations" aria-hidden="true"></g>
+          </svg>
+          <div class="placement-reading">
+            <div class="figure-choices placement-choices" role="group" aria-label="Charger placement stage">
+              <button type="button" data-placement-stage="original" aria-pressed="false">Full grid</button>
+              <button type="button" data-placement-stage="pruned" aria-pressed="true">Retained</button>
+              <button type="button" data-placement-stage="solution" aria-pressed="false">GA placement</button>
+            </div>
+            <p class="figure-reading" data-placement-result aria-live="polite"><strong>57 retained</strong> · 74.7% screened out</p>
+          </div>
         </div>
+        <p class="figure-text">Saved resolution-study case · streets shown schematically.</p>
+      </figure>
+    </article>
+  </div>
+  <div class="qflow-band" id="qflow" data-reading-chapter>
+    <article class="frame spread qflow reading-spread" aria-labelledby="qflow-title">
+      <div class="project-copy">
+        <p class="eyebrow">Quantum algorithms · Replication</p>
+        <h3 id="qflow-title">QFlow on hydrogen chains</h3>
+        <p class="project-detail">QFlow couples overlapping active spaces to approximate larger electronic structure problems. I implemented it for linear H₆ and H₈ chains and checked how it performed as the atoms moved farther apart.</p>
+        <div class="text-links"><a href="qflow.html">QFlow case study</a><a href="https://github.com/Abhi-Muvva/qflow">Code</a></div>
       </div>
-      <div class="skill-group reveal">
-        <h4>ML &amp; Scientific</h4>
-        <div class="tags">
-          <span class="skill-tag">NumPy</span>
-          <span class="skill-tag">SciPy</span>
-          <span class="skill-tag">Pandas</span>
-          <span class="skill-tag">TensorFlow</span>
-          <span class="skill-tag">Matplotlib</span>
+      <figure class="project-figure chain" data-chain>
+        <figcaption><div><p class="eyebrow">QFlow(4e,4o) · STO-3G</p><h4>Six and eight interacting atoms</h4></div></figcaption>
+        <svg role="img" viewBox="0 0 448 165" aria-labelledby="chain-title chain-description">
+          <title id="chain-title">Linear chains of six and eight hydrogen atoms</title>
+          <desc id="chain-description">Schematic nuclear positions with uniform spacing of 2.0 bohr.</desc>
+          <g class="axis-text"><text x="7" y="48">H₆</text><text x="7" y="115">H₈</text></g>
+          <path class="chain-rule" d="M37 44H395M37 111H395"/>
+          <g class="chain-h6" fill="none"><circle cx="139.50" cy="44" r="9"/><circle cx="170.50" cy="44" r="9"/><circle cx="201.50" cy="44" r="9"/><circle cx="232.50" cy="44" r="9"/><circle cx="263.50" cy="44" r="9"/><circle cx="294.50" cy="44" r="9"/></g>
+          <g class="chain-h8" fill="none"><circle cx="108.50" cy="111" r="9"/><circle cx="139.50" cy="111" r="9"/><circle cx="170.50" cy="111" r="9"/><circle cx="201.50" cy="111" r="9"/><circle cx="232.50" cy="111" r="9"/><circle cx="263.50" cy="111" r="9"/><circle cx="294.50" cy="111" r="9"/><circle cx="325.50" cy="111" r="9"/></g>
+          <g class="axis-text">
+            <path class="spacing-guide" d="M201.5 121V140H232.5V121"/>
+            <text x="217" y="157" text-anchor="middle" class="spacing-label">2.0 bohr</text>
+          </g>
+        </svg>
+        <div class="figure-comparison">
+          <div class="figure-choices" role="group" aria-label="Distance between hydrogen nuclei">
+            <button type="button" data-spacing="2" aria-pressed="true">2.0 bohr</button>
+            <button type="button" data-spacing="3" aria-pressed="false">3.0 bohr</button>
+          </div>
+          <p class="figure-reading" aria-live="polite">H₆ <strong data-gap="h6">0.4</strong> · H₈ <strong data-gap="h8">1.4</strong> mHa</p>
         </div>
-      </div>
-      <div class="skill-group reveal">
-        <h4>Dev Tools</h4>
-        <div class="tags">
-          <span class="skill-tag">Git</span>
-          <span class="skill-tag">Docker</span>
-          <span class="skill-tag">Linux/Bash</span>
-          <span class="skill-tag">Jupyter</span>
-          <span class="skill-tag">VS Code</span>
-        </div>
-      </div>
-    </div>
+        <p class="figure-text">Reported energy above full-space exact diagonalization. Circles mark nuclear positions.</p>
+      </figure>
+    </article>
   </div>
 </section>
-
-<!-- Contact -->
-<section id="contact">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Get in Touch</div>
-      <h2 class="section-title">Let's Connect</h2>
-    </div>
-    <div class="contact-row reveal">
-      <a href="mailto:muvvabhi@gmail.com" class="contact-link">
-        <span class="icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        </span>
-        muvvabhi@gmail.com
-      </a>
-      <a href="tel:+12398515807" class="contact-link">
-        <span class="icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.64 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 5.49 5.49l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z"/></svg>
-        </span>
-        239-851-5807
-      </a>
-      <a href="https://github.com/Abhi-Muvva" class="contact-link" target="_blank" rel="noopener noreferrer">
-        <span class="icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-        </span>
-        GitHub
-      </a>
-      <a href="https://www.linkedin.com/in/abhimuvva/" class="contact-link" target="_blank" rel="noopener noreferrer">
-        <span class="icon" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-        </span>
-        LinkedIn
-      </a>
-    </div>
+<section id="more-work" data-reading-chapter aria-labelledby="archive-title">
+  <div class="frame archive reading-spread">
+  <h2 id="archive-title">More work</h2>
+  <div class="project-index">
+    <a href="projects.html#rb-zne"><strong>Randomized benchmarking and zero-noise extrapolation</strong><span>Gate-specific noise scaling in a graduate course collaboration with Qolab.</span></a>
+    <a href="projects.html#neutral-atoms"><strong>Neutral-atom processor simulator</strong><span>Pulse-level simulation of Rydberg blockade, leakage, and decay.</span></a>
+    <a href="projects.html#wisq"><strong>WISQ compiler enhancement</strong><span>Verification and resource estimation for optimized quantum circuits.</span></a>
+  </div>
   </div>
 </section>
-
+<section class="education-band" id="education" data-reading-chapter aria-labelledby="journey-title">
+  <div class="frame journey reading-spread">
+    <div class="journey-heading">
+      <p class="eyebrow">Academic and professional journey</p>
+      <h2 id="journey-title">Where I learned to ask these questions.</h2>
+    </div>
+    <div class="timeline-viewport">
+      <div class="journey-timeline" role="region" aria-label="Academic and professional timeline">
+        <div class="timeline-inner">
+          <div class="timeline-year-row" aria-hidden="true">
+            <div class="timeline-years">
+              <span>2020</span><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span>
+            </div>
+          </div>
+          <ol class="timeline-entries">
+            <li class="timeline-row" data-from="2026-02" data-through="present" data-kind="research" data-subtitle="Independent research">
+              <div class="timeline-entry">
+                <h3>Research Collaborator</h3>
+                <p>Independent research · Jayasri Dontabhaktuni</p>
+                <span class="timeline-date">Feb 2026 – Present</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar ongoing"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2025-12" data-through="present" data-kind="research" data-subtitle="UW–Madison">
+              <div class="timeline-entry">
+                <h3>Research Assistant</h3>
+                <p>University of Wisconsin–Madison · Matthew Otten</p>
+                <span class="timeline-date">Dec 2025 – Present</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar ongoing"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2024-09" data-through="2026-05" data-kind="education" data-title="UW–Madison" data-subtitle="MS · Physics–Quantum Computing">
+              <div class="timeline-entry">
+                <h3>University of Wisconsin–Madison</h3>
+                <p>MS in Physics–Quantum Computing</p>
+                <span class="timeline-date">Sep 2024 – May 2026</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2020-08" data-through="2024-05" data-kind="education" data-subtitle="BTech · Artificial Intelligence">
+              <div class="timeline-entry">
+                <h3>Mahindra University</h3>
+                <p>BTech in Artificial Intelligence</p>
+                <span class="timeline-date">Aug 2020 – May 2024</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2023" data-through="2024" data-kind="research" data-subtitle="Mahindra University">
+              <div class="timeline-entry">
+                <h3>Undergraduate Researcher</h3>
+                <p>Mahindra University · Jayasri Dontabhaktuni</p>
+                <span class="timeline-date">2023–2024</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar year-range"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2023-07" data-through="2023-10" data-kind="research" data-subtitle="CyberVSR · RIT">
+              <div class="timeline-entry">
+                <h3>Visiting Student Researcher</h3>
+                <p>CyberVSR · Rochester Institute of Technology</p>
+                <span class="timeline-date">Jul – Oct 2023</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar"></i></div>
+            </li>
+            <li class="timeline-row" data-from="2023-05" data-through="2023-06" data-kind="research">
+              <div class="timeline-entry">
+                <h3>Research Intern</h3>
+                <p>QMatter Labs</p>
+                <span class="timeline-date">May – Jun 2023</span>
+              </div>
+              <div class="timeline-track" aria-hidden="true"><i class="timeline-bar"></i></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="timeline-detail" id="timeline-detail" hidden>
+      <p><strong data-timeline-title></strong><span data-timeline-date></span></p>
+      <p data-timeline-context></p>
+    </div>
+    <div class="journey-links"><a id="experience" href="cv.html#experience">Research experience</a><a id="skills" href="cv.html#skills">Technical skills</a></div>
+  </div>
+</section>
 </main>
-
-<footer>
-  <div class="container">Built by Abhi Muvva · 2026</div>
-</footer>
-
-<script>
-  // Scroll reveal
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80);
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => observer.observe(el));
-
-  // Bloch sphere — scroll-driven mask + transform
-  const blochBg = document.querySelector('.bloch-bg');
-
-  if (blochBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const feather = 18;
-
-    function updateBloch() {
-      const totalScrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const p = totalScrollable > 0 ? Math.min(window.scrollY / totalScrollable, 1) : 0;
-
-      // Vertical mask — south (|1⟩) → full → north (|0⟩)
-      // Phase 1 (p 0→0.5): south half expands to full circle
-      //   leftCut: 90° → 0°,  rightCut: 270° → 360°
-      // Phase 2 (p 0.5→1): transparent band grows in the south
-      //   southStart: 180° → 90°,  southEnd: 180° → 270°
-      let mask;
-      if (p <= 0.5) {
-        const leftCut  = 90 * (1 - 2 * p);       // 90 → 0
-        const rightCut = 270 + 90 * (2 * p);      // 270 → 360
-        if (leftCut <= 0) {
-          mask = 'conic-gradient(from 0deg at 50% 49%, black 0deg, black 360deg)';
-        } else {
-          mask = `conic-gradient(from 0deg at 50% 49%,
-            transparent ${leftCut - feather}deg,
-            black ${leftCut}deg,
-            black ${rightCut}deg,
-            transparent ${Math.min(rightCut + feather, 359)}deg)`;
-        }
-      } else {
-        const t = (p - 0.5) * 2;                  // 0 → 1
-        const southStart = 180 - 90 * t;           // 180 → 90
-        const southEnd   = 180 + 90 * t;           // 180 → 270
-        mask = `conic-gradient(from 0deg at 50% 49%,
-          black 0deg,
-          black ${southStart - feather}deg,
-          transparent ${southStart}deg,
-          transparent ${southEnd}deg,
-          black ${southEnd + feather}deg,
-          black 360deg)`;
-      }
-
-      // Scale — bell curve: 0.88 → 1.08 → 0.88
-      const scale = 0.88 + 0.20 * Math.sin(p * Math.PI);
-
-      // Translation — top-right → bottom-right
-      const ty = p * (window.innerHeight - 180);
-
-      blochBg.style.transform = `translateY(${ty}px) scale(${scale})`;
-      blochBg.style.maskImage = mask;
-      blochBg.style.webkitMaskImage = mask;
-    }
-
-    window.addEventListener('scroll', updateBloch, { passive: true });
-    updateBloch(); // initialize on load
-  }
-  // Scrollspy — highlight active nav section
-  (function () {
-    const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-    const sectionIds = Array.from(navLinks).map(a => a.getAttribute('href').slice(1));
-    const sections = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
-
-    let clickOverride = -1; // index pinned by a nav click; cleared on next scroll
-
-    function getActiveSection() {
-      // Near bottom of page → last section
-      const atBottom = (window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4;
-      if (atBottom) return sections.length - 1;
-
-      const mid = window.innerHeight * 0.4;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        if (sections[i].getBoundingClientRect().top <= mid) return i;
-      }
-      return 0;
-    }
-
-    function setActive(idx) {
-      navLinks.forEach((a, i) => a.classList.toggle('active', i === idx));
-    }
-
-    let lastActive = -1;
-    function updateNav() {
-      // Clear click override once the user actually scrolls
-      clickOverride = -1;
-      const idx = getActiveSection();
-      if (idx === lastActive) return;
-      lastActive = idx;
-      setActive(idx);
-    }
-
-    // Click: pin active immediately, let scroll detection take over afterward
-    navLinks.forEach((link, i) => {
-      link.addEventListener('click', () => {
-        clickOverride = i;
-        lastActive = i;
-        setActive(i);
-      });
-    });
-
-    window.addEventListener('scroll', updateNav, { passive: true });
-    updateNav(); // set on load
-  })();
-
-  // Card mouse-tracking gradient glow
-  document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      card.style.setProperty('--mouse-x', `${x}%`);
-      card.style.setProperty('--mouse-y', `${y}%`);
-    });
-    card.addEventListener('mouseleave', () => {
-      card.style.setProperty('--mouse-x', '50%');
-      card.style.setProperty('--mouse-y', '50%');
-    });
-  });
-</script>
-
+<footer class="site-footer" id="contact" data-reading-chapter><div class="frame contact reading-spread">
+  <div><p class="eyebrow">Contact</p><h2>Abhi Muvva</h2></div>
+  <div class="contact-links"><a href="mailto:muvvabhi@gmail.com">muvvabhi@gmail.com</a><a href="cv.html">CV</a><a href="https://github.com/Abhi-Muvva">GitHub</a><a href="https://www.linkedin.com/in/abhimuvva/">LinkedIn</a></div>
+</div></footer>
 </body>
 </html>

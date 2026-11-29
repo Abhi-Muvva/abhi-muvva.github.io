@@ -1,131 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07080d">
-  <title>Project Notes | Abhi Muvva</title>
-  <meta name="description" content="How the projects work, what the benchmarks show, and the code behind them.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="projects.css">
-  <link rel="stylesheet" href="wordmark.css">
-  <script src="project-chart.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2e8">
+<meta name="description" content="Case studies and project notes for electronic structure, discrete optimization, and quantum computing research by Abhi Muvva.">
+<title>Research | Abhi Muvva</title>
+<link rel="stylesheet" href="assets/site.css?v=portfolio-polish">
+<script defer src="assets/document-nav.js"></script>
 </head>
-<body>
-  <header class="topbar">
-    <nav class="wrap" aria-label="Site">
-      <a class="nav-logo" href="index.html" aria-label="Abhi Muvva, home"><span>A</span><span class="nav-logo-thin">bhi</span><span>M</span><span class="nav-logo-thin">uvva</span></a>
-      <a href="index.html#projects">Back to portfolio</a>
-    </nav>
-  </header>
-
-  <main class="wrap">
-    <h1>Project notes</h1>
-    <nav class="project-nav" aria-label="Projects">
-      <a href="#frasci">FRASCI</a>
-      <a href="#qflow">QFlow</a>
-      <a href="#hgqa">HGQA</a>
-      <a href="#rb-zne">RB + ZNE</a>
-      <a href="#neutral-atoms">Neutral atoms</a>
-      <a href="#wisq">WISQ</a>
-    </nav>
-
+<body class="projects-page">
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="frame site-header">
+  <a class="wordmark" href="index.html" aria-label="Abhi Muvva, home">Abhi Muvva</a>
+  <nav aria-label="Primary navigation">
+    <a href="projects.html" aria-current="page">Research</a><a href="index.html#education">Journey</a><a href="#contact">Contact</a><a class="nav-cv" href="cv.html">CV</a>
+  </nav>
+</header>
+<main id="main-content" tabindex="-1">
+<header class="frame document-intro">
+  <h1>Research</h1>
+  <p>Case studies and notes on quantum computing, electronic structure, and optimization.</p>
+</header>
+<div class="frame document-layout projects-layout">
+  <nav class="document-nav project-nav" aria-label="On this page">
+    <p class="eyebrow">Projects</p>
+    <a href="#frasci">FRASCI</a><a href="#evcp">EV charging placement</a><a href="#qflow">QFlow replication</a><a href="#rb-zne">Benchmarking and ZNE</a><a href="#neutral-atoms">Neutral-atom simulator</a><a href="#wisq">WISQ compiler</a>
+  </nav>
+  <div class="project-documents">
     <article class="project" id="frasci" aria-labelledby="frasci-title">
+      <p class="eyebrow">Electronic structure · Manuscript in preparation</p>
       <h2 id="frasci-title">FRASCI</h2>
-      <p class="intro">Some molecules get unwieldy fast. I wanted to know how much of the electronic structure we could recover by solving smaller pieces first.</p>
-      <p>Fragment-based selected configuration interaction uses TrimCI to solve the orbital fragments and build a reference wavefunction. A second solve adds selected determinants to recover correlation between fragments. The released benchmarks cover six cases with active spaces up to 54 electrons in 36 orbitals.</p>
-      <h3>How the AlFe₂ result improves</h3>
-      <p>For the 11-electron, 10-orbital case, the energy approaches a certified full configuration interaction (FCI) reference as more determinants are added.</p>
-      <figure id="recovery-chart" class="plot" hidden>
-        <figcaption>Energy above FCI (mHa)</figcaption>
-        <div class="plot-area">
-          <canvas id="recovery-canvas" role="img" aria-label="Line chart showing the energy gap falling from 0.0722 millihartree at 50 determinants to nearly zero at 47,870. The determinant axis is logarithmic. Exact values appear in the recovery table."></canvas>
-          <div id="recovery-points"></div>
-          <div id="recovery-tip" class="plot-tip" role="tooltip" hidden></div>
-        </div>
-        <p class="axis-label">Selected determinants · log scale</p>
-      </figure>
-      <details>
-        <summary>AlFe₂ recovery data</summary>
-        <table id="recovery-data">
-          <caption>AlFe₂ (11e, 10o) recovery steps</caption>
-          <thead><tr><th scope="col">Selected determinants</th><th scope="col">Gap to FCI (mHa)</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">50</th><td>0.072224081</td></tr>
-            <tr><th scope="row">150</th><td>0.069965974</td></tr>
-            <tr><th scope="row">500</th><td>0.062266170</td></tr>
-            <tr><th scope="row">1,500</th><td>0.031795892</td></tr>
-            <tr><th scope="row">5,000</th><td>0.026295555</td></tr>
-            <tr><th scope="row">15,000</th><td>0.010429315</td></tr>
-            <tr><th scope="row">47,870</th><td>2.5465852e−8</td></tr>
-          </tbody>
-        </table>
-      </details>
-      <details>
-        <summary>All six molecular benchmarks</summary>
-        <table>
-          <caption>Energy above the reference (mHa)</caption>
-          <thead><tr><th scope="col">System</th><th scope="col">Gap</th><th scope="col">Reference</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Tetrazene</th><td>0.020</td><td>FCI</td></tr>
-            <tr><th scope="row">AlFe₂ (11e, 10o)</th><td>2.55 × 10<sup>−8</sup></td><td>FCI</td></tr>
-            <tr><th scope="row">Bisdiazene</th><td>0.778</td><td>FCI</td></tr>
-            <tr><th scope="row">AlFe₂ (11e, 20o)</th><td>0.034</td><td>DMRG</td></tr>
-            <tr><th scope="row">FeS dimer (3−)</th><td>0.417</td><td>DMRG</td></tr>
-            <tr><th scope="row">Fe₄S₄</th><td>46.9</td><td>TrimCI+COO</td></tr>
-          </tbody>
-        </table>
-        <p>Fe₄S₄ used one million selected determinants. Its reference is whole-system TrimCI with orbital optimization on the same input.</p>
-      </details>
-      <div class="sources">
-        <a href="https://github.com/Abhi-Muvva/FRASCI">Code</a>
-        <a href="papers/frasci-manuscript.pdf">Manuscript (PDF)</a>
-      </div>
+      <p class="intro">Recovering electronic correlation between separately solved orbital fragments through selected configuration interaction.</p>
+      <div class="sources"><a href="frasci.html">Read the FRASCI case study</a></div>
     </article>
-
+    <article class="project" id="evcp" aria-labelledby="evcp-title">
+      <span id="hgqa" class="legacy-anchor"></span>
+      <p class="eyebrow">Discrete optimization · Manuscript in preparation</p>
+      <h2 id="evcp-title">EV charging station placement</h2>
+      <p class="intro">Screening a city grid before searching for the best locations for a fixed number of charging stations.</p>
+      <div class="sources"><a href="evcp.html">Read the EVCP case study</a></div>
+    </article>
     <article class="project" id="qflow" aria-labelledby="qflow-title">
-      <h2 id="qflow-title">QFlow Replication</h2>
-      <p class="intro">I rebuilt QFlow(4e,4o) from the paper to see where its ground-state energies track exact diagonalization and where they start to drift.</p>
-      <p>The implementation enumerates active subspaces, builds their effective Hamiltonians and optimizes the amplitudes with commutator gradients. I ran H₆ and H₈ chains at two bond spacings in the STO-3G basis.</p>
-      <h3>Stretching the chains</h3>
-      <table>
-        <caption>Approximate gap above exact diagonalization (mHa)</caption>
-        <thead><tr><th scope="col">Chain</th><th scope="col">2.0 bohr</th><th scope="col">3.0 bohr</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">H₆</th><td>0.4</td><td>5.4</td></tr>
-          <tr><th scope="row">H₈</th><td>1.4</td><td>12.7</td></tr>
-        </tbody>
-      </table>
-      <p>The gap grew with the bond spacing for both chains and was largest for stretched H₈.</p>
-      <div class="sources">
-        <a href="https://github.com/Abhi-Muvva/qflow">Code</a>
-      </div>
+      <p class="eyebrow">Electronic structure · Replication</p>
+      <h2 id="qflow-title">QFlow on hydrogen chains</h2>
+      <p class="intro">Testing an overlapping active-space method against exact diagonalization as hydrogen chains stretch.</p>
+      <div class="sources"><a href="qflow.html">Read the QFlow case study</a></div>
     </article>
-
-    <article class="project" id="hgqa" aria-labelledby="hgqa-title">
-      <h2 id="hgqa-title">HGQA for EV Charger Placement</h2>
-      <p class="intro">A city grid offers a lot of places to put a charger. I wanted to shrink the search and see whether a quantum algorithm could give a classical optimizer a head start.</p>
-      <p>I encoded the placement problem as a quadratic binary objective, pruned candidate sites, and compared a simulated QAOA seed with random and greedy initial populations for a genetic algorithm.</p>
-      <h3>What pruning bought us</h3>
-      <table>
-        <caption>Classical genetic algorithm on the synthetic large-city dataset, averaged over five seeds</caption>
-        <thead><tr><th scope="col">Search</th><th scope="col">Sites</th><th scope="col">Runtime</th><th scope="col">Objective</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Full</th><td>256</td><td>91.6 ms</td><td>−15.3705</td></tr>
-          <tr><th scope="row">Pruned</th><td>198</td><td>67.4 ms</td><td>−15.3705</td></tr>
-        </tbody>
-      </table>
-      <h3>Did QAOA seeding help?</h3>
-      <p>In one 100-qubit simulation, the QAOA, random and greedy seeds all reached the same final genetic-algorithm score.</p>
-      <div class="sources">
-        <a href="https://github.com/Abhi-Muvva/HGQA">Code</a>
-        <a href="papers/hgqa-manuscript.pdf">Manuscript (PDF)</a>
-      </div>
-    </article>
-
+    <h2 class="eyebrow archive-label" id="more-work">More work</h2>
     <article class="project" id="rb-zne" aria-labelledby="rb-title">
+      <p class="eyebrow">Quantum hardware · Graduate course collaboration</p>
       <h2 id="rb-title">Randomized Benchmarking + Zero-Noise Extrapolation</h2>
       <p class="intro">What can we learn about a gate by deliberately making it noisier?</p>
       <p>In a graduate course project with Qolab, I extended a QUA randomized-benchmarking workflow to scale noise at the gate level. We fitted the errors at different noise scales and extrapolated to zero noise. Microwave and flux gates used different scaling methods.</p>
@@ -137,19 +61,19 @@
           <tr><th scope="row">Flux Z</th><td>99.83%</td></tr>
         </tbody>
       </table>
-      <div class="sources"><a href="https://github.com/Abhi-Muvva/RB_ZNE">Code and protocol</a><a href="CV.pdf">CV (PDF)</a></div>
+      <div class="sources"><a href="https://github.com/Abhi-Muvva/RB_ZNE">Code and protocol</a><a href="cv.html">CV</a></div>
     </article>
-
     <article class="project" id="neutral-atoms" aria-labelledby="atoms-title">
+      <p class="eyebrow">Hardware simulation · Graduate project</p>
       <h2 id="atoms-title">Neutral-Atom Processor Simulator</h2>
       <p class="intro">A circuit diagram draws a CZ as a symbol. I wanted to see what the atoms were doing underneath it.</p>
       <p>I simulated laser-driven gates with a four-level atomic model and Lindblad evolution, including leakage, spontaneous decay and Rydberg blockade. I put calibrated RX, RZ and CZ pulses behind a Qiskit-compatible circuit workflow.</p>
       <h3>What the checks showed</h3>
       <p>Single- and two-qubit randomized benchmarking, including interleaved RB, reproduced the expected fidelity ordering in simulation. The simulated single-qubit gates outperformed the Rydberg-mediated CZ gate.</p>
-      <div class="sources"><a href="CV.pdf">Project summary in the CV (PDF)</a></div>
+      <div class="sources"><a href="cv.html#cv-neutral-atoms">Project summary in the CV</a></div>
     </article>
-
     <article class="project" id="wisq" aria-labelledby="wisq-title">
+      <p class="eyebrow">Quantum software · Compiler project</p>
       <h2 id="wisq-title">WISQ Compiler Enhancement</h2>
       <p class="intro">A shorter circuit is handy. I wanted a way to check what it actually saves and whether it still does the same job.</p>
       <p>I added a fidelity check and wired in the Q# resource estimator to compare circuits before and after GUOQ optimization.</p>
@@ -162,8 +86,14 @@
           <tr><th scope="row">Logical circuit depth</th><td>455</td><td>342</td></tr>
         </tbody>
       </table>
-      <div class="sources"><a href="CV.pdf">Project summary in the CV (PDF)</a></div>
+      <div class="sources"><a href="cv.html#cv-wisq">Project summary in the CV</a></div>
     </article>
-  </main>
+  </div>
+</div>
+</main>
+<footer class="site-footer" id="contact"><div class="frame contact">
+  <div><p class="eyebrow">Contact</p><h2>Abhi Muvva</h2></div>
+  <div class="contact-links"><a href="mailto:muvvabhi@gmail.com">muvvabhi@gmail.com</a><a href="cv.html">CV</a><a href="https://github.com/Abhi-Muvva">GitHub</a><a href="https://www.linkedin.com/in/abhimuvva/">LinkedIn</a></div>
+</div></footer>
 </body>
 </html>
