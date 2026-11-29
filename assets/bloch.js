@@ -80,6 +80,7 @@ const viewBox = sphere.viewBox.baseVal;
 viewBox.x = Number(getComputedStyle(plane).getPropertyValue('--sphere-frame-x'));
 let unitsPerPixel = viewBox.width / plane.clientWidth;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const compactLayout = window.matchMedia('(max-width: 720px)');
 const defaultState = [90, 0];
 const polarGuideRadius = radius * 1.35;
 const polarGuideStart = 22.5;
@@ -266,8 +267,15 @@ function orbitReadoutPosition(angle, point) {
 
 function placeOrbitReadout(orbit, point, dots, labels) {
   if (drag?.target === orbit.scrub) return;
-  const preferred = orbitReadoutPosition(orbit.angle, point);
   const polar = orbit.angle === 'theta';
+  if (polar && compactLayout.matches) {
+    // Anchor the readout to the bottom of the arc on mobile, where it clears the thumb path.
+    const end = orbitPoint('theta', 180);
+    orbit.labelPosition = {x: end.x + 32 * unitsPerPixel, y: end.y + 16 * unitsPerPixel};
+    place(orbit.scrub, orbit.labelPosition);
+    return;
+  }
+  const preferred = orbitReadoutPosition(orbit.angle, point);
   const alternatives = polar
     ? [preferred, {x: preferred.x, y: point.y + 27}, {x: point.x + 46, y: point.y - 43}, {x: point.x + 46, y: point.y + 43}, {x: point.x + 50, y: point.y - 65}, {x: point.x + 50, y: point.y + 65}]
     : [preferred, {x: point.x - 35, y: point.y - 25}, {x: point.x + 35, y: point.y + 25}, {x: point.x - 35, y: point.y + 25}, {x: point.x + 35, y: point.y - 25}];

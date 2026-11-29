@@ -1,0 +1,191 @@
+[
+  {
+    "kind": "education",
+    "title": "M.S. in Physics – Quantum Computing",
+    "institution": "University of Wisconsin–Madison",
+    "from": "2024-09",
+    "through": "2026-05",
+    "supervisor": "",
+    "location": "Madison, WI",
+    "cv": {
+      "heading": "University of Wisconsin–Madison",
+      "subtitle": "MS in Physics–Quantum Computing · GPA 3.75/4.00",
+      "meta": "Madison, Wisconsin",
+      "paragraphs": [
+        "Coursework in quantum algorithms, system architecture, programming languages for quantum computers, quantum computing lab, qubit tune-up, advanced quantum computing, and quantum mechanics."
+      ]
+    },
+    "seen": [
+      "d021fb250d0f1149",
+      "7170579bc191f15b"
+    ],
+    "timeline": {
+      "title": "UW–Madison",
+      "subtitle": "MS · Physics–Quantum Computing",
+      "heading": "University of Wisconsin–Madison",
+      "context": "MS in Physics–Quantum Computing",
+      "date": "Sep 2024 – May 2026"
+    }
+  },
+  {
+    "kind": "education",
+    "title": "B.Tech. in Artificial Intelligence",
+    "institution": "Mahindra University",
+    "from": "2020-08",
+    "through": "2024-05",
+    "supervisor": "",
+    "location": "Hyderabad, India",
+    "cv": {
+      "heading": "Mahindra University",
+      "subtitle": "BTech in Artificial Intelligence",
+      "meta": "Hyderabad, India",
+      "paragraphs": [
+        "Coursework in quantum computing, machine learning, neural networks and deep learning, natural language processing, and image processing.",
+        "Founded Qubit, the Quantum Computing Club. Served as vice head of Celeste, the Astronomy Club."
+      ]
+    },
+    "seen": [
+      "74b25a6f0f666f61",
+      "bdf37f4102fa6df7"
+    ],
+    "timeline": {
+      "subtitle": "BTech · Artificial Intelligence",
+      "heading": "Mahindra University",
+      "context": "BTech in Artificial Intelligence",
+      "date": "Aug 2020 – May 2024"
+    }
+  },
+  {
+    "kind": "research",
+    "title": "Research Assistant",
+    "institution": "University of Wisconsin–Madison",
+    "from": "2025-12",
+    "through": "present",
+    "supervisor": "Matthew Otten",
+    "location": "Madison, WI",
+    "cv": {
+      "heading": "Research Assistant",
+      "subtitle": "With Matthew Otten",
+      "meta": "UW–Madison",
+      "bullets": [
+        "Developed multireference electronic structure methods using fragment-local selected CI, adaptive orbital optimization, and bounded variational recovery.",
+        "Replicated QFlow(4e,4o), coordinating 36 overlapping H₈ subspaces through 684 shared amplitudes.",
+        "Designed frame-aware caching and numerical safeguards in FRASCI. Controlled tests cut repeated-fragment wall time by factors of 5.75 on H₈ and 20.5 on AlFe₂.",
+        "Implemented matrix-free recovery solvers and ran matched-budget benchmarks against reference results."
+      ]
+    },
+    "seen": [
+      "0ece8d1b6ef06479",
+      "1f95c5f332f146ed",
+      "74bc92c315e11b77",
+      "c9f6940914a39f17"
+    ],
+    "timeline": {
+      "subtitle": "UW–Madison",
+      "heading": "Research Assistant",
+      "context": "University of Wisconsin–Madison · Matthew Otten",
+      "date": "Dec 2025 – Present"
+    }
+  },
+  {
+    "kind": "research",
+    "title": "Research Collaborator",
+    "institution": "Independent Research",
+    "from": "2026-02",
+    "through": "present",
+    "supervisor": "Jayasri Dontabhaktuni",
+    "location": "Remote",
+    "cv": {
+      "heading": "Research Collaborator",
+      "subtitle": "With Jayasri Dontabhaktuni",
+      "meta": "Independent research",
+      "bullets": [
+        "Formulated a six-term QUBO for EV charger siting with demand, infrastructure, spacing, and cardinality constraints.",
+        "Developed a three-tier candidate reduction method. A global optimum survived in all 49 test configurations that could be solved by brute force.",
+        "Used a Dicke initial state and XY mixer to generate feasible QAOA seeds for a genetic algorithm. Matched-budget comparisons are in progress."
+      ]
+    },
+    "seen": [
+      "9e625b45b5a6f737",
+      "ad24dd08c893f0be",
+      "ec5880ef4f7e8e26",
+      "b59de89e72c88d71"
+    ],
+    "timeline": {
+      "subtitle": "Independent research",
+      "heading": "Research Collaborator",
+      "context": "Independent research · Jayasri Dontabhaktuni",
+      "date": "Feb 2026 – Present"
+    }
+  },
+  {
+    "kind": "research",
+    "title": "Undergraduate Researcher",
+    "institution": "Mahindra University",
+    "from": "2023",
+    "through": "2024",
+    "supervisor": "Jayasri Dontabhaktuni",
+    "location": "Hyderabad, India",
+    "cv": {
+      "heading": "Undergraduate Researcher",
+      "subtitle": "With Jayasri Dontabhaktuni",
+      "meta": "Mahindra University",
+      "paragraphs": [
+        "Developed a hybrid genetic algorithm for charger placement with quantum-circuit crossover and mutation, and evaluated it in a Hyderabad case study."
+      ]
+    },
+    "seen": [
+      "c2853e5ea23f887c",
+      "501cfef894e928fc",
+      "2e2118c865251c1c"
+    ],
+    "timeline": {
+      "subtitle": "Mahindra University",
+      "heading": "Undergraduate Researcher",
+      "context": "Mahindra University · Jayasri Dontabhaktuni",
+      "date": "2023–2024"
+    }
+  },
+  {
+    "kind": "research",
+    "title": "Research Intern",
+    "institution": "QMatter Labs",
+    "from": "2023-05",
+    "through": "2023-06",
+    "supervisor": "",
+    "location": "Hyderabad, India",
+    "cv": {
+      "heading": "Research Intern, QMatter Labs",
+      "meta": "Hyderabad, India",
+      "paragraphs": [
+        "Prototyped a grid encoding for 128 candidate cells using seven qubits. Implemented crossover and mutation operators in Qiskit."
+      ]
+    },
+    "seen": [
+      "efdee3a91b83333a",
+      "e8f64232f4e6e79c"
+    ],
+    "timeline": {
+      "heading": "Research Intern",
+      "context": "QMatter Labs",
+      "date": "May – Jun 2023"
+    }
+  },
+  {
+    "kind": "research",
+    "title": "Visiting Student Researcher",
+    "institution": "Rochester Institute of Technology",
+    "from": "2023-07",
+    "through": "2023-10",
+    "supervisor": "",
+    "location": "",
+    "cv": null,
+    "seen": [],
+    "timeline": {
+      "subtitle": "CyberVSR · RIT",
+      "heading": "Visiting Student Researcher",
+      "context": "CyberVSR · Rochester Institute of Technology",
+      "date": "Jul – Oct 2023"
+    }
+  }
+]

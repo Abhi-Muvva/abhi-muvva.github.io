@@ -263,7 +263,7 @@ button { cursor:pointer; }
   .identity h1 { font-size:clamp(62px,13vw,88px); margin-block:11px 14px; }
   .hero-intro { font-size:clamp(28px,8vw,38px); margin-bottom:10px; }
   .hero-actions { margin-top:13px; }
-  .sphere-plane { width:min(100%,445px); }
+  .sphere-plane { --sphere-frame-x:-2.5; width:min(100%,445px); }
   .spread,.reverse,.feature-lead,.archive { grid-template-columns:minmax(0,1fr); gap:16px; }
   .journey { padding-top:20px; }
   .timeline-years { font-size:.7rem; }
@@ -445,6 +445,9 @@ button { cursor:pointer; }
   [data-reading-focus="current"] .reading-spread { transform:scale(var(--reading-scale,1.035)); }
   :is(.homepage-hero,.journey,.contact).reading-spread { --reading-scale:1.022; }
   .homepage-hero.reading-spread { transform-origin:right center; }
+  @media (max-width:720px) {
+    .homepage-hero.reading-spread { transform-origin:center; }
+  }
 
   /* Blur only the outer bands of the viewport. The masks taper into the reading area. */
   .home-page::before,.home-page::after {
