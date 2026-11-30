@@ -26,8 +26,10 @@ For manual changes to an imported section, edit `scripts/cv-profile.json` and
 run the importer again. This data file holds the editorial text and site-only
 entries. The marked sections in `cv.html` and `index.html` are generated from it.
 
-## Next experiment
+## Homepage Bloch sphere
 
-After the mobile Bloch sphere fix is live on GitHub Pages, explore subtle depth
-and viewpoint changes in an isolated prototype. Keep the deployed sphere as the
-baseline for comparing geometry, controls, and mobile touch behaviour.
+Drag the sphere surface to turn the viewpoint. A mouse can also tilt the view,
+while a vertical touch swipe scrolls the page. The vector tip and angular
+controls change the quantum state. Hover eases the automatic rotation to a
+stop. Double-click the empty surface or press Home while it is focused to reset
+the viewpoint. The sphere starts still when reduced motion is enabled.

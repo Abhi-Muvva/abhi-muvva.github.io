@@ -23,11 +23,11 @@ sphereGrid.setAttribute('clip-path', `url(#${clipId})`);
 const axisLines = svgNode('g', {'clip-path': `url(#${clipId})`});
 sphereAxes.append(axisLines);
 sphereGrid.replaceChildren();
-const yaw = Math.PI / 6;
-const tilt = Math.PI / 9;
-const right = [Math.cos(yaw), Math.sin(yaw), 0];
-const toward = [Math.sin(yaw) * Math.cos(tilt), -Math.cos(yaw) * Math.cos(tilt), Math.sin(tilt)];
-const up = [-Math.sin(yaw) * Math.sin(tilt), Math.cos(yaw) * Math.sin(tilt), Math.cos(tilt)];
+const defaultYaw = Math.PI / 6;
+const defaultTilt = Math.PI / 9;
+let yaw = defaultYaw;
+let tilt = defaultTilt;
+let right, toward, up;
 const dotProduct = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function project(coordinates) {
@@ -42,22 +42,19 @@ const circles = [
   angle => [Math.cos(angle), Math.sin(angle), 0],
   angle => [Math.cos(angle), 0, Math.sin(angle)],
   angle => [0, Math.cos(angle), Math.sin(angle)],
-];
+].map(circle => {
+  const far = svgNode('path', {class: 'sphere-grid far'});
+  const near = svgNode('path', {class: 'sphere-grid'});
+  sphereGrid.append(far, near);
+  return {circle, far, near};
+});
 
 function hemisphereArc(circle, start) {
-  const segments = 90;
+  const segments = 48;
   return Array.from({length: segments + 1}, (_, index) => {
     const point = project(circle(start + Math.PI * index / segments));
     return `${index === 0 ? 'M' : 'L'}${point.x.toFixed(3)} ${point.y.toFixed(3)}`;
   }).join(' ');
-}
-
-for (const circle of circles) {
-  const nearMidpoint = Math.atan2(dotProduct(toward, circle(Math.PI / 2)), dotProduct(toward, circle(0)));
-  sphereGrid.append(
-    svgNode('path', {d: hemisphereArc(circle, nearMidpoint + Math.PI / 2), class: 'sphere-grid far'}),
-    svgNode('path', {d: hemisphereArc(circle, nearMidpoint - Math.PI / 2), class: 'sphere-grid'}),
-  );
 }
 
 const degrees = Math.PI / 180;
@@ -76,6 +73,8 @@ for (const [offset, opacity] of [[0, 0], [.45, .35], [1, 1]]) {
 definitions.append(trailFade);
 const stateGrip = plane.querySelector('#state-grip');
 const shaftGrip = plane.querySelector('#state-shaft-grip');
+const viewGrip = plane.querySelector('.view-grip');
+viewGrip.style.width = `${200 * radius / sphere.viewBox.baseVal.width}%`;
 const viewBox = sphere.viewBox.baseVal;
 viewBox.x = Number(getComputedStyle(plane).getPropertyValue('--sphere-frame-x'));
 let unitsPerPixel = viewBox.width / plane.clientWidth;
@@ -95,6 +94,20 @@ let trace = [];
 let traceTimer;
 let previousTip;
 let lastTrailSample = -Infinity;
+let viewDrag;
+let viewFrame = 0;
+let pendingView;
+let ghostCoordinates;
+let viewMovedSincePress = false;
+const rotationSpeed = 48 * degrees / 6000;
+const rotationRampDuration = 500;
+const rotationPointers = new Set();
+let rotationFrame = 0;
+let rotationRate = 0;
+let lastRotationFrame;
+let sphereInView = false;
+let pointerOverSphere = false;
+let sphereHasKeyboardFocus = false;
 
 sphere.querySelector('.state-shaft').setAttribute('clip-path', `url(#${clipId})`);
 
@@ -118,23 +131,23 @@ function moveDot(dot, point) {
   dot.setAttribute('cy', point.y);
 }
 
-for (const axis of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) {
-  const start = project(axis.map(value => -value));
-  const end = project(axis);
-  axisLines.append(svgNode('line', {x1: start.x, y1: start.y, x2: end.x, y2: end.y, class: 'sphere-axis'}));
-}
+const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(axis => {
+  const line = svgNode('line', {class: 'sphere-axis'});
+  axisLines.append(line);
+  return {axis, opposite: axis.map(value => -value), line};
+});
 
 const presets = [
-  [0, 0, '|0⟩', 'Ket zero', 0, -47],
-  [180, 0, '|1⟩', 'Ket one', 0, 47],
-  [90, 0, '|+⟩', 'Ket plus', 32, 8],
-  [90, 180, '|−⟩', 'Ket minus', -22, -30],
-  [90, 90, '|+i⟩', 'Ket plus i', 23, -17],
-  [90, 270, '|−i⟩', 'Ket minus i', -13, 26],
-].map(([polar, azimuth, label, name, dx, dy]) => {
+  [0, 0, '|0⟩', 'Ket zero'],
+  [180, 0, '|1⟩', 'Ket one'],
+  [90, 0, '|+⟩', 'Ket plus'],
+  [90, 180, '|−⟩', 'Ket minus'],
+  [90, 90, '|+i⟩', 'Ket plus i'],
+  [90, 270, '|−i⟩', 'Ket minus i'],
+].map(([polar, azimuth, label, name]) => {
   const coordinates = stateVector(polar, azimuth);
-  const point = project(coordinates);
-  sphere.querySelector('#sphere-endpoints').append(svgNode('circle', {class: 'axis-dot', cx: point.x, cy: point.y, r: 2.65}));
+  const endpoint = svgNode('circle', {class: 'axis-dot', r: 2.65});
+  sphere.querySelector('#sphere-endpoints').append(endpoint);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'sphere-preset';
@@ -151,16 +164,14 @@ const presets = [
     button.replaceChildren(ket, chance);
   }
   interactions.append(button);
-  const labelPosition = {x: point.x + dx, y: point.y + dy, halfWidth: 21, halfHeight: chance ? 21 : 18};
-  place(button, labelPosition);
-
   const preview = () => {
-    endLine(ghost, point);
+    ghostCoordinates = coordinates;
+    endLine(ghost, project(coordinates));
     ghost.removeAttribute('hidden');
   };
   const hidePreview = () => ghost.setAttribute('hidden', '');
   button.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse' && !drag) preview();
+    if (event.pointerType === 'mouse' && !drag && !viewDrag) preview();
   });
   button.addEventListener('pointerleave', hidePreview);
   button.addEventListener('focus', () => {
@@ -171,7 +182,7 @@ const presets = [
     hidePreview();
     easeToState(polar, azimuth);
   });
-  return {polar, azimuth, coordinates, button, chance, name, labelPosition};
+  return {polar, azimuth, coordinates, button, endpoint, chance, name};
 });
 
 function orbitPoint(angle, value) {
@@ -212,13 +223,6 @@ const orbits = [
     const start = orbitPoint('theta', 0);
     const end = orbitPoint('theta', 180);
     track.setAttribute('d', `M${start.x} ${start.y} A${polarGuideRadius} ${polarGuideRadius} 0 0 1 ${end.x} ${end.y}`);
-  } else {
-    let path = '';
-    for (let value = 0; value <= 360; value += 3) {
-      const point = orbitPoint('phi', value);
-      path += `${value ? 'L' : 'M'}${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
-    }
-    track.setAttribute('d', path);
   }
 
   const read = () => angle === 'theta' ? theta : phi;
@@ -238,7 +242,7 @@ const orbits = [
     write(value);
     fadeTrail();
   });
-  Object.assign(orbit, {grip, dot, scrub, readout, read, write});
+  Object.assign(orbit, {track, grip, dot, scrub, readout, read, write});
   return orbit;
 });
 
@@ -278,7 +282,12 @@ function placeOrbitReadout(orbit, point, dots, labels) {
   const preferred = orbitReadoutPosition(orbit.angle, point);
   const alternatives = polar
     ? [preferred, {x: preferred.x, y: point.y + 27}, {x: point.x + 46, y: point.y - 43}, {x: point.x + 46, y: point.y + 43}, {x: point.x + 50, y: point.y - 65}, {x: point.x + 50, y: point.y + 65}]
-    : [preferred, {x: point.x - 35, y: point.y - 25}, {x: point.x + 35, y: point.y + 25}, {x: point.x - 35, y: point.y + 25}, {x: point.x + 35, y: point.y - 25}];
+    : [
+      preferred,
+      {x: point.x - 35, y: point.y - 25}, {x: point.x + 35, y: point.y + 25},
+      {x: point.x - 35, y: point.y + 25}, {x: point.x + 35, y: point.y - 25},
+      {x: point.x, y: point.y - 45}, {x: point.x, y: point.y + 45},
+    ];
   const side = (polar ? 28 : 21) * unitsPerPixel;
   const halfHeight = (polar ? 16 : 14) * unitsPerPixel;
   const gutter = polar ? 8 * unitsPerPixel : 0;
@@ -291,8 +300,8 @@ function placeOrbitReadout(orbit, point, dots, labels) {
   for (const candidate of candidates) {
     const dotCollisions = dots.filter(dot => Math.hypot(candidate.x - dot.x, candidate.y - dot.y) < dot.clearance * unitsPerPixel).length;
     const labelCollisions = labels.filter(label => {
-      const horizontal = polar ? side + label.halfWidth * unitsPerPixel : 38 * unitsPerPixel;
-      const vertical = polar ? halfHeight + label.halfHeight * unitsPerPixel : 25 * unitsPerPixel;
+      const horizontal = side + label.halfWidth * unitsPerPixel;
+      const vertical = halfHeight + label.halfHeight * unitsPerPixel;
       return Math.abs(candidate.x - label.x) < horizontal && Math.abs(candidate.y - label.y) < vertical;
     }).length;
     const readoutEdge = Math.hypot(
@@ -362,8 +371,205 @@ function drawState(moving = false) {
     }
   }
 
-  if (moving && !reduceMotion.matches) updateTrail(lastTip, point);
+  if (moving && !reduceMotion.matches && !viewDrag?.moved) updateTrail(lastTip, point);
 }
+
+function drawView() {
+  right = [Math.cos(yaw), Math.sin(yaw), 0];
+  toward = [Math.sin(yaw) * Math.cos(tilt), -Math.cos(yaw) * Math.cos(tilt), Math.sin(tilt)];
+  up = [-Math.sin(yaw) * Math.sin(tilt), Math.cos(yaw) * Math.sin(tilt), Math.cos(tilt)];
+  for (const {circle, far, near} of circles) {
+    const midpoint = Math.atan2(dotProduct(toward, circle(Math.PI / 2)), dotProduct(toward, circle(0)));
+    far.setAttribute('d', hemisphereArc(circle, midpoint + Math.PI / 2));
+    near.setAttribute('d', hemisphereArc(circle, midpoint - Math.PI / 2));
+  }
+  for (const {axis, opposite, line} of axes) {
+    const start = project(opposite);
+    line.setAttribute('x1', start.x);
+    line.setAttribute('y1', start.y);
+    endLine(line, project(axis));
+  }
+
+  const ringRadius = radius * phaseGuideRadius;
+  const ringHeight = ringRadius * Math.sin(tilt);
+  const span = ringRadius * 2;
+  orbits[1].track.setAttribute('d',
+    `M${centerX - ringRadius} ${centerY} a${ringRadius} ${ringHeight} 0 1 0 ${span} 0 a${ringRadius} ${ringHeight} 0 1 0 ${-span} 0`);
+  // At steeper views, keep the equatorial labels clear of the pole probabilities.
+  const latitudeOffset = 27 - Math.max(0, tilt / degrees - 25) * .8;
+  for (const preset of presets) {
+    const point = project(preset.coordinates);
+    moveDot(preset.endpoint, point);
+    preset.endpoint.classList.toggle('is-far', !point.near);
+    const horizontal = (point.x - centerX) / radius;
+    const vertical = (point.y - centerY) / (radius * Math.sin(tilt));
+    const poleSign = preset.polar === 0 ? -1 : 1;
+    preset.labelPosition = {
+      x: point.x + 24 * horizontal,
+      y: preset.chance
+        ? centerY + poleSign * Math.max(radius + 25, Math.abs(point.y - centerY) + 47)
+        : point.y + latitudeOffset * vertical,
+      halfWidth: 21,
+      halfHeight: preset.chance ? 21 : 18,
+    };
+    place(preset.button, preset.labelPosition);
+  }
+  if (!ghost.hasAttribute('hidden') && ghostCoordinates) endLine(ghost, project(ghostCoordinates));
+  drawState();
+}
+
+function turnView(nextYaw, nextTilt) {
+  pendingView = [nextYaw, clamp(nextTilt, 13 * degrees, 42 * degrees)];
+  if (viewFrame) return;
+  viewFrame = requestAnimationFrame(() => {
+    viewFrame = 0;
+    [yaw, tilt] = pendingView;
+    pendingView = undefined;
+    drawView();
+  });
+}
+
+function updateRotation() {
+  const canMove = sphereInView && !document.hidden && !reduceMotion.matches
+    && !sphereHasKeyboardFocus && !rotationPointers.size;
+  if (canMove && (!pointerOverSphere || rotationRate > 0)) {
+    if (!rotationFrame) rotationFrame = requestAnimationFrame(rotateView);
+  } else {
+    cancelAnimationFrame(rotationFrame);
+    rotationFrame = 0;
+    rotationRate = 0;
+    lastRotationFrame = undefined;
+  }
+}
+
+function rotateView(time) {
+  rotationFrame = 0;
+  const elapsed = lastRotationFrame === undefined ? 0 : time - lastRotationFrame;
+  const target = pointerOverSphere ? 0 : 1;
+  const timeToTarget = Math.abs(target - rotationRate) * rotationRampDuration;
+  const rampTime = Math.min(elapsed, timeToTarget);
+  const nextRate = elapsed >= timeToTarget
+    ? target
+    : rotationRate + Math.sign(target - rotationRate) * rampTime / rotationRampDuration;
+  const advance = (rotationRate + nextRate) * rampTime / 2 + target * (elapsed - rampTime);
+  rotationRate = nextRate;
+  if (advance > 0 && !pendingView) {
+    yaw = (yaw + advance * rotationSpeed) % (2 * Math.PI);
+    drawView();
+  }
+  lastRotationFrame = time;
+  updateRotation();
+}
+
+plane.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'touch') return;
+  pointerOverSphere = true;
+  updateRotation();
+});
+plane.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'touch') return;
+  pointerOverSphere = false;
+  updateRotation();
+});
+
+function updateKeyboardFocus() {
+  const focused = document.activeElement;
+  sphereHasKeyboardFocus = plane.contains(focused) && focused.matches(':focus-visible');
+  updateRotation();
+}
+
+plane.addEventListener('focusin', updateKeyboardFocus);
+plane.addEventListener('focusout', () => queueMicrotask(updateKeyboardFocus));
+plane.addEventListener('keydown', () => {
+  sphereHasKeyboardFocus = true;
+  updateRotation();
+});
+document.addEventListener('visibilitychange', updateRotation);
+reduceMotion.addEventListener('change', updateRotation);
+
+function releaseRotationPointer(event) {
+  if (!rotationPointers.delete(event.pointerId)) return;
+  if (event.pointerType !== 'touch') {
+    pointerOverSphere = plane.contains(document.elementFromPoint(event.clientX, event.clientY));
+  }
+  updateRotation();
+}
+
+document.addEventListener('pointerup', releaseRotationPointer);
+document.addEventListener('pointercancel', releaseRotationPointer);
+window.addEventListener('blur', () => {
+  rotationPointers.clear();
+  updateRotation();
+});
+
+viewGrip.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || drag) return;
+  const [startYaw, startTilt] = pendingView ?? [yaw, tilt];
+  viewDrag = {id: event.pointerId, x: event.clientX, y: event.clientY, startYaw, startTilt};
+  plane.setPointerCapture(event.pointerId);
+});
+
+document.addEventListener('pointermove', event => {
+  if (viewDrag?.id !== event.pointerId) return;
+  if (event.pointerType === 'mouse' && !(event.buttons & 1)) {
+    finishViewDrag(event);
+    return;
+  }
+  const dx = event.clientX - viewDrag.x;
+  const dy = event.clientY - viewDrag.y;
+  const touch = event.pointerType === 'touch';
+  if (!viewDrag.moved) {
+    if (Math.hypot(dx, dy) < (touch ? 7 : 3) || (touch && Math.abs(dx) <= Math.abs(dy))) return;
+    viewDrag.moved = true;
+    viewMovedSincePress = true;
+    plane.dataset.turning = '';
+    ghost.setAttribute('hidden', '');
+    fadeTrail();
+    trail.removeAttribute('d');
+  }
+  const scale = Math.PI * unitsPerPixel / (2 * radius);
+  turnView(viewDrag.startYaw - dx * scale, viewDrag.startTilt + (touch ? 0 : dy * scale * .55));
+});
+
+function finishViewDrag(event) {
+  if (!viewDrag || (event.type !== 'blur' && viewDrag.id !== event.pointerId)) return;
+  viewDrag = undefined;
+  delete plane.dataset.turning;
+}
+
+for (const event of ['pointerup', 'pointercancel']) {
+  document.addEventListener(event, finishViewDrag);
+}
+window.addEventListener('blur', finishViewDrag);
+viewGrip.addEventListener('click', event => {
+  event.stopPropagation();
+  if (event.detail === 0) turnView(defaultYaw, defaultTilt);
+});
+plane.addEventListener('pointerdown', event => {
+  viewMovedSincePress = false;
+  if (event.button !== 0) return;
+  rotationPointers.add(event.pointerId);
+  sphereHasKeyboardFocus = false;
+  updateRotation();
+}, {capture: true});
+
+viewGrip.addEventListener('keydown', event => {
+  const step = 10 * degrees;
+  const [nextYaw, nextTilt] = pendingView ?? [yaw, tilt];
+  if (event.key === 'ArrowLeft') turnView(nextYaw + step, nextTilt);
+  else if (event.key === 'ArrowRight') turnView(nextYaw - step, nextTilt);
+  else if (event.key === 'ArrowUp') turnView(nextYaw, nextTilt - step);
+  else if (event.key === 'ArrowDown') turnView(nextYaw, nextTilt + step);
+  else if (event.key === 'Home') turnView(defaultYaw, defaultTilt);
+  else return;
+  event.preventDefault();
+});
+
+plane.addEventListener('dblclick', event => {
+  if (!viewMovedSincePress && document.elementFromPoint(event.clientX, event.clientY) === viewGrip) {
+    turnView(defaultYaw, defaultTilt);
+  }
+});
 
 function updateTrail(lastTip, point) {
   const now = performance.now();
@@ -457,7 +663,7 @@ function localPointer(event) {
 }
 
 function beginDrag(event, target, options, anchor) {
-  if (!event.isPrimary || event.button !== 0) return;
+  if (!event.isPrimary || event.button !== 0 || viewDrag) return;
   if (drag) endDrag(false);
   if (options.scrub) target.focus({preventScroll: true});
   stopAnimation();
@@ -577,13 +783,14 @@ window.addEventListener('blur', () => endDrag(false));
 
 const reset = plane.querySelector('.sphere-reset');
 place(reset, {x: centerX, y: centerY});
+place(viewGrip, {x: centerX, y: centerY});
 reset.addEventListener('click', event => {
   if (event.detail === 0) easeToState(...defaultState);
 });
 
 let lastCenterTap = -Infinity;
 plane.addEventListener('click', event => {
-  if (event.detail === 0) return;
+  if (event.detail === 0 || viewMovedSincePress) return;
   const point = localPointer(event);
   if (Math.hypot(point.x - centerX, point.y - centerY) > 15) {
     lastCenterTap = -Infinity;
@@ -598,14 +805,19 @@ plane.addEventListener('click', event => {
   }
 });
 
-drawState();
+drawView();
 interactions.hidden = false;
+new IntersectionObserver(([entry]) => {
+  sphereInView = entry.intersectionRatio >= .45;
+  updateRotation();
+}, {threshold: .45}).observe(plane);
 new ResizeObserver(() => {
   const frameX = Number(getComputedStyle(plane).getPropertyValue('--sphere-frame-x'));
   if (viewBox.x !== frameX) {
     viewBox.x = frameX;
     for (const {button, labelPosition} of presets) place(button, labelPosition);
     place(reset, {x: centerX, y: centerY});
+    place(viewGrip, {x: centerX, y: centerY});
   }
   unitsPerPixel = viewBox.width / plane.clientWidth;
   drawState();

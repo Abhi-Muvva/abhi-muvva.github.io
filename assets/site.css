@@ -53,6 +53,7 @@ button { cursor:pointer; }
 .sphere-grid.far { stroke-dasharray:4 6; opacity:.45; }
 .sphere-axis { fill:none; stroke:var(--sage-dark); stroke-opacity:.67; stroke-width:.85; }
 .axis-dot { fill:var(--sage-dark); stroke:var(--paper); stroke-width:1.1; }
+.axis-dot.is-far { opacity:.64; }
 .orbit-track { fill:none; stroke:var(--orange); stroke-width:.85; opacity:.26; }
 #phi-orbit { stroke-dasharray:2 2.5; }
 .orbit-dot { fill:var(--orange); stroke:var(--paper); stroke-width:1; opacity:.66; }
@@ -78,6 +79,18 @@ button { cursor:pointer; }
 .sphere-plane[data-grabbing="vector"] .vector-halo { opacity:.48; }
 .sphere-interactions { position:absolute; inset:0; pointer-events:none; }
 .sphere-interactions > * { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; -webkit-tap-highlight-color:transparent; }
+.sphere-interactions > .view-grip {
+  z-index:0;
+  aspect-ratio:1;
+  border:0;
+  border-radius:50%;
+  padding:0;
+  background:transparent;
+  cursor:grab;
+  touch-action:pan-y pinch-zoom;
+}
+.view-grip:focus-visible { outline:1px solid var(--orange); outline-offset:3px; }
+.sphere-plane[data-turning] .view-grip { cursor:grabbing; }
 .sphere-preset,.sphere-reset { border:0; background:none; padding:0; box-shadow:none; touch-action:manipulation; }
 .sphere-preset { z-index:3; min-width:30px; min-height:28px; white-space:nowrap; color:var(--ink); font:400 clamp(1rem,1.75vw,1.35rem)/1 var(--serif); text-underline-offset:.23em; }
 .sphere-pole { z-index:5; display:grid; grid-template-rows:30px 12px; place-items:center; min-width:42px; font-size:1rem; }
@@ -474,8 +487,8 @@ button { cursor:pointer; }
   }
   .home-page[data-reading-before]::before,.home-page[data-reading-after]::after { opacity:1; }
   .home-page:has([aria-labelledby="hero-title"][data-reading-focus])::after { opacity:.55; }
-  .home-page:has(:focus-visible,.sphere-plane:is([data-grabbing],[data-active-angle]))::before,
-  .home-page:has(:focus-visible,.sphere-plane:is([data-grabbing],[data-active-angle]))::after {
+  .home-page:has(:focus-visible,.sphere-plane:is([data-grabbing],[data-active-angle],[data-turning]))::before,
+  .home-page:has(:focus-visible,.sphere-plane:is([data-grabbing],[data-active-angle],[data-turning]))::after {
     opacity:0;
     transition:none;
   }
